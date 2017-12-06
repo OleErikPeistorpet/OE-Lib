@@ -184,10 +184,10 @@ public:
 			_m.size = 0;
 		}
 
-	void     reserve(size_type minCap)
+	void     reserve(size_type min_cap)
 		{
-			if( _m.capacity < minCap )
-				_realloc(_calcCapChecked(minCap));
+			if( _m.capacity < min_cap )
+				_realloc(_calcCapChecked(min_cap));
 		}
 	//! It's probably a good idea to check that size < capacity before calling, maybe add some treshold to size
 	void      shrink_to_fit()

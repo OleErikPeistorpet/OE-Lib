@@ -1,5 +1,7 @@
 #pragma once
 
+// Copyright 2015 Ole Erik Peistorpet
+//
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
 
@@ -48,12 +50,17 @@
 #endif
 
 
+#ifndef OEL_MALLOC_ALIGNMENT
+#define OEL_MALLOC_ALIGNMENT  __STDCPP_DEFAULT_NEW_ALIGNMENT__
+#endif
+
+
 //! Obscure Efficient Library
 namespace oel
 {
 
-template< typename T = unsigned char >
-class allocator;
+template< unsigned MinAlign = OEL_MALLOC_ALIGNMENT, typename T = unsigned char >
+struct allocator;
 
 template< typename T, typename Alloc = allocator<> >
 class dynarray;
