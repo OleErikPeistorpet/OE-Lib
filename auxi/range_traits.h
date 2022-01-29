@@ -153,7 +153,7 @@ inline constexpr bool range_is_sized
 
 
 template< typename Sentinel >
-struct sentinel_wrapper
+struct _sentinelHolder
 {
 	OEL_NO_UNIQUE_ADDRESS Sentinel se;
 
@@ -165,9 +165,9 @@ struct sentinel_wrapper
 
 #if !OEL_HAS_STD_MOVE_SENTINEL
 
-// Small hack to let std::move_iterator< sentinel_wrapper<S> > compile
+// Small hack to let std::move_iterator< _sentinelHolder<S> > compile
 template< typename S >
-struct std::iterator_traits< oel::sentinel_wrapper<S> >
+struct std::iterator_traits< oel::_sentinelHolder<S> >
  :	std::iterator_traits<S> {};
 
 #endif

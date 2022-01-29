@@ -88,7 +88,7 @@ constexpr auto transformIterFromIntPtr(const int * p)
 }
 
 template< typename S >
-constexpr oel::sentinel_wrapper<S> makeSentinel(S se) { return {se}; }
+constexpr oel::_sentinelHolder<S> makeSentinel(S se) { return {se}; }
 
 TEST(viewTest, subscript)
 {
@@ -390,6 +390,16 @@ void testTransformIterWithConceptOnly()
 	static_assert(std::is_same_v< decltype(it++), I >);
 }
 #endif
+
+TEST(viewTest, viewZipTransformN)
+{
+	int a[]{0, 1};
+	int b[]{1, 2};
+	auto v = view::zip_transform_n([](int x, int y) { return x + y; }, 2, a, b);
+	EXPECT_EQ(2U, v.size());
+	EXPECT_EQ(1, v[0]);
+	EXPECT_EQ(3, v[1]);
+}
 
 #if !defined __GLIBCXX__ || __GNUC__ > 10 || !__cpp_lib_concepts
 

@@ -6,8 +6,8 @@
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
 
 
-#include "../auxi/detail_assignable.h"
-#include "../auxi/range_traits.h"
+#include "detail_assignable.h"
+#include "range_traits.h"
 
 /** @file
 */
@@ -43,13 +43,6 @@ namespace _detail
 }
 
 
-//! Similar to boost::transform_iterator
-/**
-* But unlike boost::transform_iterator:
-* - Has no size overhead for stateless function objects
-* - Accepts a lambda as long as any by-value captures are trivially copy constructible and trivially destructible
-* - Move-only UnaryFunc and Iterator supported (then transform_iterator itself becomes move-only)
-* - Function objects (including lambda) can have non-const `operator()`, then merely std::input_iterator is modeled  */
 template< typename UnaryFunc, typename Iterator >
 class transform_iterator
  :	private _detail::TransformIterBase<UnaryFunc, Iterator>
@@ -153,12 +146,12 @@ public:
 	template< typename S >
 		OEL_REQUIRES(std::sized_sentinel_for<S, Iterator>)
 	friend constexpr difference_type operator -
-		(sentinel_wrapper<S> left, const transform_iterator & right)   { return left.se - right.it; }
+		(_sentinelHolder<S> left, const transform_iterator & right)   { return left.se - right.it; }
 
 	template< typename S >
 		OEL_REQUIRES(std::sized_sentinel_for<S, Iterator>)
 	friend constexpr difference_type operator -
-		(const transform_iterator & left, sentinel_wrapper<S> right)   { return left.it - right.se; }
+		(const transform_iterator & left, _sentinelHolder<S> right)   { return left.it - right.se; }
 
 	friend constexpr bool operator==
 		(const transform_iterator & left, const transform_iterator & right)   { return left.it == right.it; }
@@ -180,19 +173,19 @@ public:
 
 	template< typename S >
 	friend constexpr bool operator==
-		(const transform_iterator & left, sentinel_wrapper<S> right)   { return left.it == right.se; }
+		(const transform_iterator & left, _sentinelHolder<S> right)   { return left.it == right.se; }
 
 	template< typename S >
 	friend constexpr bool operator==
-		(sentinel_wrapper<S> left, const transform_iterator & right)   { return right.it == left.se; }
+		(_sentinelHolder<S> left, const transform_iterator & right)   { return right.it == left.se; }
 
 	template< typename S >
 	friend constexpr bool operator!=
-		(const transform_iterator & left, sentinel_wrapper<S> right)   { return left.it != right.se; }
+		(const transform_iterator & left, _sentinelHolder<S> right)   { return left.it != right.se; }
 
 	template< typename S >
 	friend constexpr bool operator!=
-		(sentinel_wrapper<S> left, const transform_iterator & right)   { return right.it != left.se; }
+		(_sentinelHolder<S> left, const transform_iterator & right)   { return right.it != left.se; }
 };
 
 #if !__cpp_lib_concepts
@@ -201,7 +194,7 @@ public:
 		= disable_sized_sentinel_for<I, I>;
 
 	template< typename S, typename F, typename I >
-	inline constexpr bool disable_sized_sentinel_for< sentinel_wrapper<S>, transform_iterator<F, I> >
+	inline constexpr bool disable_sized_sentinel_for< _sentinelHolder<S>, transform_iterator<F, I> >
 		= disable_sized_sentinel_for<S, I>;
 #endif
 
