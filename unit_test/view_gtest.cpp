@@ -356,6 +356,21 @@ TEST(viewTest, viewTransformMoveOnlyIterator)
 	EXPECT_EQ(7, *it);
 }
 
+TEST(viewTest, viewTransformKeyValue)
+{
+	std::pair<int, int> arr[]{ {1, 2}, {3, 4} };
+	auto keys   = arr | view::transform(oel::key);
+	auto values = arr | view::move | view::transform(oel::value);
+
+	static_assert(std::is_same_v< decltype(*keys.end()), int & >);
+	static_assert(std::is_same_v< decltype(*values.end()), int >);
+
+	EXPECT_EQ(1, keys[0]);
+	EXPECT_EQ(2, values[0]);
+	EXPECT_EQ(3, keys[1]);
+	EXPECT_EQ(4, values[1]);
+}
+
 #if __cpp_lib_concepts
 
 struct IterWithConceptOnly

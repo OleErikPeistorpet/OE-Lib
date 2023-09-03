@@ -62,7 +62,6 @@ inline constexpr auto as_unsigned = [](auto val) noexcept
 		return std::make_unsigned_t< decltype(val) >(val);
 	};
 
-
 //! More generic than std::ssize, close to std::ranges::ssize
 /**
 * Ill-formed if `r.size()` is ill-formed and `begin(r)` cannot be subtracted from `end(r)` (SFINAE-friendly) */
@@ -73,7 +72,6 @@ constexpr auto ssize(T && ob)
 	{
 		return std::common_type_t< ptrdiff_t, decltype( as_signed(_detail::Size(ob)) ) >(_detail::Size(ob));
 	}
-
 
 //! Returns true if index is within bounds (for `r[index]`)
 /**
@@ -92,6 +90,15 @@ namespace view
 using oel::ssize;
 using oel::index_valid;
 }
+
+
+
+//! `key(pair)` returns `pair.first`
+/**
+* `view::transform(oel::key)` can be used to mimic std::views::keys. */
+inline constexpr auto key   = OEL_MEMBER_VAR(first);
+//! `value(pair)` returns `pair.second` (see oel::key)
+inline constexpr auto value = OEL_MEMBER_VAR(second);
 
 
 
