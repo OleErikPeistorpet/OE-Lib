@@ -318,12 +318,12 @@ TEST(viewTest, viewTransformAsOutput)
 	EXPECT_EQ(-2, test[1].second);
 }
 
-TEST(viewTest, viewTransformMemberVarNotDangling)
+TEST(viewTest, viewTransformValueNotDangling)
 {
 	int src[] {7};
 	auto v = src
 		| view::transform([](auto c) { return std::make_pair(c, std::make_unique<double>(c)); })
-		| view::transform(OEL_MEMBER_VAR(second));
+		| view::transform(oel::value);
 	static_assert(std::is_same_v< decltype( *v.begin() ), std::unique_ptr<double> >);
 	EXPECT_EQ(7, *v[0]);
 }
