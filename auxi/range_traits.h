@@ -150,24 +150,4 @@ inline constexpr bool range_is_sized
 		std::void_t< decltype( _detail::Size(std::declval<Range &>()) ) >
 	>	= true;
 
-
-
-template< typename Sentinel >
-struct sentinel_wrapper
-{
-	OEL_NO_UNIQUE_ADDRESS Sentinel se;
-
-	Sentinel base() const { return se; }
-};
-
 } // oel
-
-
-#if !OEL_HAS_STD_MOVE_SENTINEL
-
-// Small hack to let std::move_iterator< sentinel_wrapper<S> > compile
-template< typename S >
-struct std::iterator_traits< oel::sentinel_wrapper<S> >
- :	std::iterator_traits<S> {};
-
-#endif

@@ -152,13 +152,11 @@ public:
 
 	template< typename S >
 		OEL_REQUIRES(std::sized_sentinel_for<S, Iterator>)
-	friend constexpr difference_type operator -
-		(sentinel_wrapper<S> left, const transform_iterator & right)   { return left.se - right.it; }
+	friend constexpr difference_type operator -(S left, const transform_iterator & right)   { return left - right.it; }
 
 	template< typename S >
 		OEL_REQUIRES(std::sized_sentinel_for<S, Iterator>)
-	friend constexpr difference_type operator -
-		(const transform_iterator & left, sentinel_wrapper<S> right)   { return left.it - right.se; }
+	friend constexpr difference_type operator -(const transform_iterator & left, S right)   { return left.it - right; }
 
 	friend constexpr bool operator==
 		(const transform_iterator & left, const transform_iterator & right)   { return left.it == right.it; }
@@ -179,20 +177,20 @@ public:
 		(const transform_iterator & left, const transform_iterator & right)   { return left.it >= right.it; }
 
 	template< typename S >
-	friend constexpr bool operator==
-		(const transform_iterator & left, sentinel_wrapper<S> right)   { return left.it == right.se; }
+		OEL_REQUIRES(std::sentinel_for<S, Iterator>)
+	friend constexpr bool operator==(const transform_iterator & left, S right)   { return left.it == right; }
 
 	template< typename S >
-	friend constexpr bool operator==
-		(sentinel_wrapper<S> left, const transform_iterator & right)   { return right.it == left.se; }
+		OEL_REQUIRES(std::sentinel_for<S, Iterator>)
+	friend constexpr bool operator==(S left, const transform_iterator & right)   { return right.it == left; }
 
 	template< typename S >
-	friend constexpr bool operator!=
-		(const transform_iterator & left, sentinel_wrapper<S> right)   { return left.it != right.se; }
+		OEL_REQUIRES(std::sentinel_for<S, Iterator>)
+	friend constexpr bool operator!=(const transform_iterator & left, S right)   { return left.it != right; }
 
 	template< typename S >
-	friend constexpr bool operator!=
-		(sentinel_wrapper<S> left, const transform_iterator & right)   { return right.it != left.se; }
+		OEL_REQUIRES(std::sentinel_for<S, Iterator>)
+	friend constexpr bool operator!=(S left, const transform_iterator & right)   { return right.it != left; }
 };
 
 #if !__cpp_lib_concepts
@@ -200,9 +198,9 @@ public:
 	inline constexpr bool disable_sized_sentinel_for< transform_iterator<F, I>, transform_iterator<F, I> >
 		= disable_sized_sentinel_for<I, I>;
 
-	template< typename S, typename F, typename I >
-	inline constexpr bool disable_sized_sentinel_for< sentinel_wrapper<S>, transform_iterator<F, I> >
-		= disable_sized_sentinel_for<S, I>;
+	template< typename Sentinel, typename F, typename I >
+	inline constexpr bool disable_sized_sentinel_for< Sentinel, transform_iterator<F, I> >
+		= disable_sized_sentinel_for<Sentinel, I>;
 #endif
 
 } // namespace oel
