@@ -15,5 +15,6 @@
 #include "view/move.h"
 #include "view/owning.h"
 #include "view/repeat.h"
+#include "view/single.h"
 #include "view/subrange.h"
 #include "view/transform.h"
