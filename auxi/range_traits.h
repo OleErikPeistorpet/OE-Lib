@@ -134,7 +134,10 @@ namespace _detail
 	>
 	constexpr auto Size(R && r, None...)
 	->	decltype( oel::end_(r) - oel::begin_(r) )
-	{	return    oel::end_(r) - oel::begin_(r); }
+	{	return    oel::end_(r) - oel::begin_(r);
+
+		static_assert(iter_is< iterator_t<R>, std::forward_iterator_tag >);
+	}
 }
 
 
