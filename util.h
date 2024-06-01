@@ -30,12 +30,22 @@
 
 //! Take the name of a member variable and wrap it in a stateless lambda
 /**
-* The call operator returns a forwarded reference, like std::invoke.
+* If called with an lvalue, the return type is a reference, else the type of `var`.
+* This is almost the same as how std::views::elements reduces the risk of dangling references.
 */
 #define OEL_MEMBER_VAR(var)  \
-	[](auto && ob_) noexcept  \
-	->	decltype(( decltype(ob_)(ob_).var ))  \
-		{ return ( decltype(ob_)(ob_).var ); }
+	[](auto && ob_)  \
+		noexcept( std::is_reference_v< decltype(ob_.var) > or std::is_lvalue_reference_v< decltype(ob_) >  \
+		       or std::is_nothrow_constructible_v< decltype(ob_.var), decltype(( decltype(ob_)(ob_).var )) > )  \
+	->	decltype(auto)  \
+	{  \
+		if constexpr( std::is_reference_v< decltype(ob_.var) > )  \
+			return decltype(ob_.var)(ob_.var); \
+		else if constexpr( std::is_lvalue_reference_v< decltype(ob_) > )  \
+			return (ob_.var); \
+		else  \
+			return decltype(ob_)(ob_).var; \
+	}
 
 
 namespace oel

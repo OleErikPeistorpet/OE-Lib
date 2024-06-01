@@ -129,19 +129,72 @@ TEST(utilTest, memberFn)
 
 TEST(utilTest, memberVar)
 {
-	struct Baz
+	using std::pair;
+	auto f = OEL_MEMBER_VAR(first);
 	{
-		int val;
-	} x{7};
+		using Inner = std::string;
+		using P = pair<Inner, Inner>;
+		P x{"hello", {}};
 
-	auto f = OEL_MEMBER_VAR(val);
+		EXPECT_EQ("hello", f(x));
 
-	static_assert(std::is_same_v<decltype( f(x) ), int &>);
+		static_assert(noexcept( f(std::move(x)) ));
+		using T =     decltype( f(std::move(x)) );
+		static_assert(std::is_same_v<T, Inner>);
 
-	using T = decltype( f(static_cast<const Baz &&>(x)) );
-	static_assert(std::is_same_v<T, const int &&>);
+		static_assert(!noexcept( f(static_cast<const P &&>(x)) ));
+		using U =      decltype( f(static_cast<const P &&>(x)) );
+		static_assert(!std::is_reference_v<U>);
+	}
+	{	using Inner = std::string const;
+		using P = pair<Inner, Inner>;
+		P x{};
 
-	EXPECT_EQ(7, f(x));
+		static_assert(noexcept( f(x) ));
+		using T =     decltype( f(x) );
+		static_assert(std::is_same_v<T, Inner &>);
+
+		static_assert(!noexcept( f(std::move(x)) ));
+		using U =      decltype( f(std::move(x)) );
+		static_assert(!std::is_reference_v<U>);
+	}
+	{	using Inner = std::string &&;
+		using P = pair<Inner, Inner>;
+		std::string s;
+		P x{std::move(s), std::move(s)};
+
+		static_assert(noexcept( f(x) ));
+		using T =     decltype( f(x) );
+		static_assert(std::is_reference_v<T>);
+
+		static_assert(noexcept( f(std::move(x)) ));
+		using U =     decltype( f(std::move(x)) );
+		static_assert(std::is_same_v<U, Inner>);
+	}
+	{	using Inner = int[2];
+		using P = pair<Inner, Inner>;
+		P const x{};
+
+		static_assert(noexcept( f(x) ));
+		using T1 =    decltype( f(x) );
+		using T2 = decltype( std::get<0>(x) );
+		static_assert(std::is_same_v<T1, T2>);
+	}
+	{	using Inner = int(&)[2];
+		using P = pair<Inner, Inner>;
+		int a[] {7, 8};
+		P const x{a, a};
+
+		EXPECT_EQ( 8, f(x)[1] );
+
+		using T = decltype( f(x) );
+		static_assert(std::is_same_v<T, Inner>);
+
+		static_assert(noexcept( f(std::move(x)) ));
+		using U1 =    decltype( f(std::move(x)) );
+		using U2 = decltype( std::get<0>(std::move(x)) );
+		static_assert(std::is_same_v<U1, U2>);
+	}
 }
 
 TEST(utilTest, toPointerContiguous)
