@@ -24,32 +24,40 @@
 * optimizes better than a function (as pointer) or pointer to member.
 */
 #define OEL_MEMBER_FN(func)  \
-	[](auto && ob_, auto &&... args_)  \
-	->	decltype( decltype(ob_)(ob_).func( decltype(args_)(args_)... ) )  \
-		{  return decltype(ob_)(ob_).func( decltype(args_)(args_)... ); }
+	[](auto && ob, auto &&... args)  \
+	->	decltype( decltype(ob)(ob).func( decltype(args)(args)... ) )  \
+		{  return decltype(ob)(ob).func( decltype(args)(args)... ); }
 
 //! Take the name of a member variable and wrap it in a stateless lambda
 /**
-* The call operator returns a forwarded reference, like std::invoke.
+* If called with an lvalue, the return type is a reference, else the type of `var`.
+* This is almost the same as how std::views::elements reduces the risk of dangling references.
 */
 #define OEL_MEMBER_VAR(var)  \
-	[](auto && ob_) noexcept  \
-	->	decltype( ( decltype(ob_)(ob_).var ) )  \
-		{  return ( decltype(ob_)(ob_).var ); }
+	[](auto && ob)  \
+		noexcept( std::is_lvalue_reference_v< decltype(ob) > or std::is_reference_v< decltype(ob.var) >  \
+		       or std::is_nothrow_constructible_v< decltype(ob.var), decltype(( decltype(ob)(ob).var )) > )  \
+	->	decltype(auto)  \
+	{  \
+		if constexpr( std::is_lvalue_reference_v< decltype(ob) > )  \
+			return (ob.var); \
+		else if constexpr( std::is_reference_v< decltype(ob.var) > )  \
+			return decltype(ob.var)(ob.var); \
+		else  \
+			return decltype(ob)(ob).var; \
+	}
 
 
 namespace oel
 {
 
 //! Passed val of integral or enumeration type, returns val cast to the corresponding signed integer type
-inline constexpr auto as_signed =
-	[](auto val) noexcept -> std::make_signed_t< decltype(val) >
+inline constexpr auto as_signed = [](auto val) noexcept
 	{
 		return std::make_signed_t< decltype(val) >(val);
 	};
 //! Passed val of integral or enumeration type, returns val cast to the corresponding unsigned integer type
-inline constexpr auto as_unsigned =
-	[](auto val) noexcept -> std::make_unsigned_t< decltype(val) >
+inline constexpr auto as_unsigned = [](auto val) noexcept
 	{
 		return std::make_unsigned_t< decltype(val) >(val);
 	};

@@ -318,6 +318,16 @@ TEST(viewTest, viewTransformAsOutput)
 	EXPECT_EQ(-2, test[1].second);
 }
 
+TEST(viewTest, viewTransformMemberVarNotDangling)
+{
+	int src[] {7};
+	auto v = src
+		| view::transform([](auto c) { return std::make_pair(c, std::make_unique<double>(c)); })
+		| view::transform(OEL_MEMBER_VAR(second));
+	static_assert(std::is_same_v< decltype( *v.begin() ), std::unique_ptr<double> >);
+	EXPECT_EQ(7, *v[0]);
+}
+
 struct MoveOnlyIterWithForwardTag
 {
 	using iterator_category = std::forward_iterator_tag;
@@ -337,7 +347,7 @@ struct MoveOnlyIterWithForwardTag
 	constexpr void                         operator++(int) & {}
 };
 
-TEST(viewTest, testTransformMoveOnlyIterator)
+TEST(viewTest, viewTransformMoveOnlyIterator)
 {
 	auto v = view::counted(MoveOnlyIterWithForwardTag{}, 1)
 			| view::transform([](int i) { return i; });
