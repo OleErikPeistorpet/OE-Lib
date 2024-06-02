@@ -7,7 +7,7 @@
 
 
 #include "dynarray.h"
-#include "util.h"  // as_unsigned, iter_uncounted
+#include "util.h"  // as_(un)signed, iter_uncounted
 #include "auxi/range_algo_detail.h"
 #include "view/counted.h"
 
@@ -41,7 +41,7 @@ auto concat_to_dynarray_with_alloc(Alloc a, Ranges &&... sources)
 		auto d = dynarray<T, Alloc>(reserve, sum, std::move(a));
 
 		auto * nIt = counts;
-		(..., d.append_range( view::counted(oel::begin_(sources), *nIt++) ));
+		( ..., d.append_range(view::counted( oel::begin_(sources), as_signed(*nIt++) )) );
 
 		return d;
 	}
@@ -120,7 +120,7 @@ auto unchecked_copy(SizedRange && source, RandomAccessIter dest)
 ->	copy_return<SizedRange>
 	{
 		return{ _detail::Copy(iter_uncounted( oel::begin_(source) ),
-		                      _detail::Size(source),
+		                      as_unsigned( _detail::Size(source) ),
 		                      dest) };
 	}
 //! Copies as many elements from source range as will fit in dest range

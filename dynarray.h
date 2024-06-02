@@ -190,9 +190,9 @@ public:
 
 	[[nodiscard]] bool empty() const noexcept  { return _m.data == _m.end; }
 
-	size_type size() const noexcept            { return static_cast<size_t>(_m.end - _m.data); }
+	size_type size() const noexcept            { return static_cast<size_type>(_m.end - _m.data); }
 
-	size_type capacity() const noexcept        { return static_cast<size_t>(_m.reservEnd - _m.data); }
+	size_type capacity() const noexcept        { return static_cast<size_type>(_m.reservEnd - _m.data); }
 
 	constexpr size_type max_size() const noexcept   { return _alloTrait::max_size(_m.allo) - _allocateWrap::sizeForHeader; }
 
@@ -515,8 +515,8 @@ private:
 	{
 		auto const newData = _allocateWrap::allocate(_m.allo, newCap);
 		// Exception free from here
-		auto const nBefore = pos - _m.data;
-		auto const nAfter  = _m.end - pos;
+		auto const nBefore = static_cast<size_t>(pos - _m.data);
+		auto const nAfter  = static_cast<size_t>(_m.end - pos);
 		T *const newPos = _detail::Relocate(_m.data, nBefore, newData);
 		_m.end          = _detail::Relocate(pos, nAfter, newPos + count);
 
@@ -570,11 +570,11 @@ typename dynarray<T, Alloc>::iterator
 	_alloTrait::construct( _m.allo, reinterpret_cast<T *>(&tmp), static_cast<Args &&>(args)... );
 	if( _m.end < _m.reservEnd )
 	{	// Relocate [pos, end) to [pos + 1, end + 1)
-		size_t const bytesAfterPos{sizeof(T) * (_m.end - pPos)};
+		auto const nAfter = static_cast<size_t>(_m.end - pPos);
 		std::memmove(
 			static_cast<void *>(pPos + 1),
 			static_cast<const void *>(pPos),
-			bytesAfterPos );
+			sizeof(T) * nAfter );
 		++_m.end;
 	}
 	else
@@ -599,7 +599,7 @@ typename dynarray<T, Alloc>::iterator
 	auto       first = iter_uncounted(oel::begin_(source));
 	auto const count = _detail::UDist(source);
 
-	size_t const bytesAfterPos{sizeof(T) * (_m.end - pPos)};
+	auto const bytesAfterPos = sizeof(T) * static_cast<size_t>(_m.end - pPos);
 	T * dLast;
 	if( _spareCapacity() >= count )
 	{
@@ -832,10 +832,11 @@ typename dynarray<T, Alloc>::iterator
 	{
 		ptr-> ~T();
 		auto const next = ptr + 1;
+		auto const nAfter = static_cast<size_t>(_m.end - next);
 		std::memmove( // relocate [pos + 1, end) to [pos, end - 1)
 			static_cast<void *>(ptr),
 			static_cast<const void *>(next),
-			sizeof(T) * (_m.end - next) );
+			sizeof(T) * nAfter );
 		--_m.end;
 	}
 	else
@@ -862,7 +863,7 @@ typename dynarray<T, Alloc>::iterator
 		std::memmove( // relocate [last, end) to [first, first + nAfter)
 			static_cast<void *>(pFirst),
 			static_cast<const void *>(pLast),
-			sizeof(T) * nAfter );
+			sizeof(T) * static_cast<size_t>(nAfter) );
 		_m.end = pFirst + nAfter;
 	}
 	else if( pFirst < pLast ) // must avoid self-move-assigning the elements

@@ -12,6 +12,8 @@
 
 
 using oel::dynarray;
+using oel::as_signed;
+using oel::as_unsigned;
 namespace view = oel::view;
 
 template< typename T = int >
@@ -394,7 +396,7 @@ TEST_F(dynarrayTest, appendNonForwardRange)
 
 	EXPECT_EQ(3u, dest.size());
 	for (int i = 0; i < 3; ++i)
-		EXPECT_EQ(i + 1, dest[i]);
+		EXPECT_EQ( i + 1, dest[as_unsigned(i)] );
 }
 
 TEST_F(dynarrayTest, insertRTrivial)
@@ -412,7 +414,7 @@ TEST_F(dynarrayTest, insertRTrivial)
 				dest.emplace_back(1);
 				dest.emplace_back(2);
 
-				dest.insert_range(dest.begin() + oel::as_signed(insertOffset), toInsert);
+				dest.insert_range(dest.begin() + as_signed(insertOffset), toInsert);
 
 				EXPECT_TRUE(dest.size() == initSize + toInsert.size());
 				for (size_t i = 0; i < toInsert.size(); ++i)
@@ -446,7 +448,7 @@ TEST_F(dynarrayTest, insertR)
 		for (ptrdiff_t insertOffset{}; insertOffset <= initSize; ++insertOffset)
 			for (int countThrow{}; countThrow <= ssize(toInsert); ++countThrow)
 			{	{
-					dynarray<TrivialRelocat> dest(oel::reserve, oel::as_unsigned(nReserve));
+					dynarray<TrivialRelocat> dest(oel::reserve, as_unsigned(nReserve));
 					dest.emplace_back(1);
 					dest.emplace_back(2);
 
@@ -465,8 +467,8 @@ TEST_F(dynarrayTest, insertR)
 					}
 					if (dest.size() > initSize)
 					{
-						for (ptrdiff_t i{}; i < countThrow; ++i)
-							EXPECT_TRUE( *toInsert[oel::as_unsigned(i)] == *dest[i + insertOffset] );
+						for (size_t i{}; i < as_unsigned(countThrow); ++i)
+							EXPECT_TRUE( *toInsert[i] == *dest[i + as_unsigned(insertOffset)] );
 					}
 					if (insertOffset == 0)
 					{
@@ -500,7 +502,7 @@ TEST_F(dynarrayTest, emplace)
 					{	TrivialRelocat::countToThrowOn = -1;
 						g_allocCount.countToThrowOn    = -1;
 
-						dynarrayTrackingAlloc<TrivialRelocat> dest(oel::reserve, oel::as_unsigned(nReserve));
+						dynarrayTrackingAlloc<TrivialRelocat> dest(oel::reserve, as_unsigned(nReserve));
 						dest.emplace(dest.begin(), firstVal);
 						dest.emplace(dest.begin(), secondVal);
 
@@ -519,7 +521,7 @@ TEST_F(dynarrayTest, emplace)
 						{	dest.emplace(dest.begin() + insertOffset);
 
 							EXPECT_EQ(initSize + 1, ssize(dest));
-							EXPECT_FALSE( dest.at(insertOffset).hasValue() );
+							EXPECT_FALSE( dest.at(as_unsigned(insertOffset)).hasValue() );
 						}
 						if (insertOffset == 0)
 						{
@@ -942,7 +944,7 @@ TEST_F(dynarrayTest, greaterThanMax)
 	dynarray<int> di;
 	n = SIZE_MAX / sizeof(int) + 1;
 	EXPECT_THROW(
-		di.assign_range( view::repeat(int{}, n) ),
+		di.assign_range( view::repeat(int{}, as_signed(n)) ),
 		std::length_error );
 	EXPECT_TRUE(di.empty());
 }

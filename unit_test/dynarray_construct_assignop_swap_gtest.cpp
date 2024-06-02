@@ -83,7 +83,7 @@ TEST_F(dynarrayConstructTest, greaterThanMax)
 
 	n = SIZE_MAX / sizeof(int) + 1;
 	EXPECT_THROW(
-		dynarray d(	from_range, view::repeat(int{}, n) ),
+		dynarray d(	from_range, view::repeat(int{}, as_signed(n)) ),
 		std::length_error );
 }
 #endif
@@ -511,7 +511,7 @@ void testAssignMoveElements()
 
 			EXPECT_EQ(capBefore, a.capacity());
 			ASSERT_EQ(na, ssize(b));
-			for (int i = 0; i < na; ++i)
+			for (unsigned i = 0; i < as_unsigned(na); ++i)
 				EXPECT_TRUE(b[i].hasValue() and *b[i] == i + 0.5);
 		}
 		EXPECT_EQ(T::nConstructions, T::nDestruct);

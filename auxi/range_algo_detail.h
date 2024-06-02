@@ -57,9 +57,10 @@ namespace oel::_detail
 
 ////////////////////////////////////////////////////////////////////////////////
 
-	template< typename InputIter, typename RandomAccessIter >
-	InputIter Copy(InputIter src, size_t const n, RandomAccessIter const dest)
+	template< typename InputIter, typename UnsignedInt, typename RandomAccessIter >
+	InputIter Copy(InputIter src, UnsignedInt const size, RandomAccessIter const dest)
 	{
+		auto const n = as_signed(size);
 		if constexpr( can_memmove_with<RandomAccessIter, InputIter> )
 		{
 		#if OEL_MEM_BOUND_DEBUG_LVL
@@ -69,11 +70,11 @@ namespace oel::_detail
 				(void) *(dest + (n - 1));
 			}
 		#endif
-			_detail::MemcpyCheck(src, n, to_pointer_contiguous(dest));
+			_detail::MemcpyCheck(src, size, to_pointer_contiguous(dest));
 			return src + n;
 		}
 		else
-		{	for( size_t i{}; i != n; ++i )
+		{	for( std::make_signed_t<UnsignedInt> i{}; i != n; ++i )
 			{
 				dest[i] = *src;
 				++src;
