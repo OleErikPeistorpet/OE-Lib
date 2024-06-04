@@ -268,6 +268,7 @@ public:
 
 private:
 	using _allocateWrap = _detail::DebugAllocateWrapper<allocator_type, T *>;
+	using _construct    = _detail::Construct<allocator_type>;
 
 	struct _dataOwner
 	{
@@ -449,7 +450,7 @@ private:
 			_detail::MemcpyCheck(src, count, _m.data);
 		}
 		else
-		{	auto cpy = [](InputIter src_, T *__restrict dest, T * dLast)
+		{	constexpr auto cpy = [](InputIter src_, T *__restrict dest, T * dLast)
 			{
 				while( dest != dLast )
 				{
@@ -481,7 +482,7 @@ private:
 				}
 			}
 			do	// each iteration updates _m.end for exception safety
-			{	_alloTrait::construct(_m.allo, _m.end, *src);
+			{	_construct::call(_m.allo, _m.end, *src);
 				++_m.end; ++src;
 			}
 			while( _m.end != newEnd );
@@ -504,7 +505,7 @@ private:
 		{	auto const newEnd = _m.end + count;
 			while( _m.end != newEnd )
 			{
-				_alloTrait::construct(_m.allo, _m.end, *src);
+				_construct::call(_m.allo, _m.end, *src);
 				++_m.end; ++src;
 			}
 		}
@@ -567,7 +568,7 @@ typename dynarray<T, Alloc>::iterator
 
 	// Temporary in case constructor throws or args refer to an element of this dynarray
 	alignas(T) unsigned char tmp[sizeof(T)];
-	_alloTrait::construct( _m.allo, reinterpret_cast<T *>(&tmp), static_cast<Args &&>(args)... );
+	_construct::call( _m.allo, reinterpret_cast<T *>(&tmp), static_cast<Args &&>(args)... );
 	if( _m.end < _m.reservEnd )
 	{	// Relocate [pos, end) to [pos + 1, end + 1)
 		size_t const bytesAfterPos{sizeof(T) * (_m.end - pPos)};
@@ -623,7 +624,7 @@ typename dynarray<T, Alloc>::iterator
 		{
 			while( dest != dLast )
 			{
-				_alloTrait::construct(_m.allo, dest, *first);
+				_construct::call(_m.allo, dest, *first);
 				++dest; ++first;
 			}
 		}
@@ -658,7 +659,7 @@ inline T & dynarray<T, Alloc>::emplace_back(Args &&... args) &
 #endif	// braces here cause gcc 9 warning (Wattributes)
 		_growByOne();
 
-	_alloTrait::construct( _m.allo, _m.end, static_cast<Args &&>(args)... );
+	_construct::call( _m.allo, _m.end, static_cast<Args &&>(args)... );
 
 	_debugSizeUpdater guard{_m};
 
