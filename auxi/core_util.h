@@ -12,18 +12,40 @@
 #include <iso646.h> // and, or
 #endif
 #if __has_include(<version>)
-#include <version> // for __cpp_lib_concepts
+#include <version> // __cpp_lib_concepts, __cpp_lib_ranges
 #endif
 #include <cstddef> // for ptrdiff_t
 #include <type_traits>
 #include <utility> // for declval
 
+
+//! Users can define (to not pay for include <ranges>)
+#ifndef OEL_STD_RANGES
+	#if __cpp_lib_ranges < 201911
+	#define OEL_STD_RANGES  0
+	#else
+	#define OEL_STD_RANGES  1
+	#endif
+#endif
+
 //! @cond INTERNAL
+
+#if OEL_STD_RANGES && __cpp_lib_ranges >= 202202
+	#define OEL_HAS_STD_ADAPTOR_CLOSURE  1
+#else
+	#define OEL_HAS_STD_ADAPTOR_CLOSURE  0
+#endif
+
+#if OEL_STD_RANGES && __cpp_lib_ranges >= 202110
+	#define OEL_RANGE_REQUIRES(...) requires __VA_ARGS__
+#else
+	#define OEL_RANGE_REQUIRES(...)
+#endif
 
 #if __cpp_lib_concepts < 201907
 	#define OEL_REQUIRES(...)
 #else
-	#define OEL_REQUIRES(...) requires(__VA_ARGS__)
+	#define OEL_REQUIRES(...) requires __VA_ARGS__
 
 	#if !defined _LIBCPP_VERSION || _LIBCPP_VERSION >= 15000
 	#define OEL_HAS_STD_MOVE_SENTINEL  1

@@ -20,13 +20,13 @@ namespace view
 struct _transformFn
 {
 	//! Right-hand side of operator |
-	template< typename UnaryFunc >
-	constexpr auto operator()(UnaryFunc f) const;
+	template< typename Func >
+	constexpr auto operator()(Func f) const;
 
-	template< typename Range, typename UnaryFunc >
-	constexpr auto operator()(Range && r, UnaryFunc f) const
+	template< typename ViewableRange, typename Func >
+	constexpr auto operator()(ViewableRange && r, Func f) const
 		{
-			return static_cast<Range &&>(r) | (*this)(std::move(f));
+			return (*this)(std::move(f))( static_cast<ViewableRange &&>(r) );
 		}
 };
 //! Similar to std::views::transform, same call signature
@@ -95,28 +95,44 @@ namespace _detail
 {
 	template< typename F >
 	struct TransformPartial
+	#if OEL_HAS_STD_ADAPTOR_CLOSURE
+	 :	public std::ranges::range_adaptor_closure< TransformPartial<F> >
+	#endif
 	{
 		F _f;
 
 		template< typename R >
-		friend constexpr auto operator |(R && range, TransformPartial t)
+			OEL_RANGE_REQUIRES(std::ranges::viewable_range<R>)
+		constexpr auto operator()(R && range) &&
 		{
-			auto v = view::all(static_cast<R &&>(range));
-			return _transformView< decltype(v), F >{{std::move(v), std::move(t)._f}};
+			auto v = view::all( static_cast<R &&>(range) );
+			return _transformView< decltype(v), F >{{ std::move(v), std::move(_f) }};
 		}
 
 		template< typename R >
-		constexpr auto operator()(R && range) const
+			OEL_RANGE_REQUIRES(std::ranges::viewable_range<R>)
+		constexpr auto operator()(R && range) const &
 		{
-			return static_cast<R &&>(range) | *this;
+			return TransformPartial(*this)( static_cast<R &&>(range) );
 		}
+	#if !OEL_HAS_STD_ADAPTOR_CLOSURE
+		template< typename R >
+		friend constexpr auto operator |(R && range, TransformPartial t)
+		{
+			return std::move(t)( static_cast<R &&>(range) );
+		}
+	#endif
 	};
 }
 
-template< typename UnaryFunc >
-constexpr auto view::_transformFn::operator()(UnaryFunc f) const
+template< typename Func >
+constexpr auto view::_transformFn::operator()(Func f) const
 {
-	return _detail::TransformPartial<UnaryFunc>{std::move(f)};
+	return _detail::TransformPartial<Func>{
+		#if OEL_HAS_STD_ADAPTOR_CLOSURE
+			{},
+		#endif
+			std::move(f) };
 }
 
 } // oel
