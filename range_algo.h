@@ -81,7 +81,7 @@ constexpr void unordered_erase(RandomAccessContainer & c, Integer index)
 	}
 }
 
-//! Same as `std::erase_if` for dynarray
+//! Same as `std::erase_if` for oel containers (or any container with `erase_to_end` member)
 template< typename Container, typename UnaryPredicate >
 constexpr size_t erase_if(Container & c, UnaryPredicate p)
 	{
