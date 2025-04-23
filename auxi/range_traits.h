@@ -8,10 +8,20 @@
 
 #include "core_util.h"
 
-#if OEL_STD_RANGES
-#include <ranges>
-#endif
 #include <iterator>
+#include <ranges>
+
+#if __cpp_lib_ranges < 202202
+	#define OEL_HAS_STD_ADAPTOR_CLOSURE  0
+#else
+	#define OEL_HAS_STD_ADAPTOR_CLOSURE  1
+#endif
+
+#if __cpp_lib_ranges >= 202110
+	#define OEL_RANGE_REQUIRES(...) requires __VA_ARGS__
+#else
+	#define OEL_RANGE_REQUIRES(...)
+#endif
 
 /** @file
 */
@@ -52,43 +62,11 @@ namespace _detail
 
 ////////////////////////////////////////////////////////////////////////////////
 
-//! Like std::ranges::begin, but for C++17
-template< typename Range >
-constexpr auto begin_(Range && r) -> decltype( r.begin() )  { return r.begin(); }
+namespace ranges = std::ranges;
 
-template< typename Range >
-constexpr auto end_(Range && r)   -> decltype( r.end() )  { return r.end(); }
+using ranges::iterator_t;
+using ranges::sentinel_t;
 
-template< typename Range, typename... None >
-constexpr auto begin_(Range && r, None...) -> decltype( begin(r) )  { return begin(r); }
-
-template< typename Range, typename... None >
-constexpr auto end_(Range && r, None...)   -> decltype( end(r) )  { return end(r); }
-
-template< typename T, size_t N >
-constexpr T * begin_(T(& arr)[N]) noexcept  { return arr; }
-
-template< typename T, size_t N >
-constexpr T * end_(T(& arr)[N]) noexcept  { return arr + N; }
-
-
-//! Almost same as std::ranges::iterator_t
-template< typename Range >
-using iterator_t = decltype( oel::begin_(std::declval<Range &>()) );
-
-template< typename Range >
-using sentinel_t = decltype( oel::end_(std::declval<Range &>()) );
-
-#if __cpp_lib_concepts
-	using std::iter_difference_t;
-	using std::iter_value_t;
-#else
-	template< typename Iterator >
-	using iter_difference_t = typename std::iterator_traits<Iterator>::difference_type;
-
-	template< typename Iterator >
-	using iter_value_t = typename std::iterator_traits<Iterator>::value_type;
-#endif
 
 //! May fail for std::output_iterator_tag
 template< typename Iterator, typename Tag >
@@ -96,60 +74,6 @@ inline constexpr bool iter_is  =  std::is_base_of_v< Tag, decltype( _detail::Che
 
 template< typename Iterator >
 inline constexpr bool iter_is_random_access = iter_is<Iterator, std::random_access_iterator_tag>;
-
-//! Partial emulation of std::sized_sentinel_for
-/**
-* Let i be an Iterator and s a Sentinel. If `s - i` is well-formed, then this value specifies whether
-* that subtraction is invalid or not O(1). Must be specialized for some iterator, sentinel pairs. */
-#if !__cpp_lib_concepts
-	template< typename Sentinel, typename Iterator >
-	inline constexpr bool disable_sized_sentinel_for = !iter_is_random_access<Iterator>;
-#else
-	using std::disable_sized_sentinel_for;
-#endif
-
-#if OEL_STD_RANGES
-	using std::ranges::enable_view;
-#else
-	template< typename >
-	inline constexpr bool enable_view = false;
-#endif
-
-////////////////////////////////////////////////////////////////////////////////
-
-namespace _detail
-{
-	template< typename T, size_t N >
-	constexpr size_t Size(T(&)[N]) noexcept { return N; }
-
-	template< typename T >
-	constexpr auto Size(T && ob) noexcept(noexcept( ob.size() ))
-	->	decltype( ob.size() ) { return ob.size(); }
-
-	template
-	<	typename R, typename... None,
-		enable_if<
-			!disable_sized_sentinel_for< sentinel_t<R>, iterator_t<R> >
-		> = 0
-	>
-	constexpr auto Size(R && r, None...)
-	->	decltype( oel::end_(r) - oel::begin_(r) )
-	{	return    oel::end_(r) - oel::begin_(r);
-
-		static_assert(iter_is< iterator_t<R>, std::forward_iterator_tag >);
-	}
-}
-
-
-template< typename Range, typename = void >
-inline constexpr bool range_is_sized = false;
-
-template< typename Range >
-inline constexpr bool range_is_sized
-	<	Range,
-		std::void_t< decltype( _detail::Size(std::declval<Range &>()) ) >
-	>	= true;
-
 
 
 template< typename Sentinel >
@@ -161,13 +85,3 @@ struct _sentinelHolder
 };
 
 } // oel
-
-
-#if !OEL_HAS_STD_MOVE_SENTINEL
-
-// Small hack to let std::move_iterator< _sentinelHolder<S> > compile
-template< typename S >
-struct std::iterator_traits< oel::_sentinelHolder<S> >
- :	std::iterator_traits<S> {};
-
-#endif

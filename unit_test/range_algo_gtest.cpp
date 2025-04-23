@@ -49,16 +49,12 @@ TEST(rangeTest, unorderedEraseDynarray)
 TEST(rangeTest, eraseIf)
 {
 	std::list<int> li{1, 2, 3, 4, 5, 6};
-	std::list<int> const expect{1, 3, 5};
-	oel::dynarray<int> test1;
-	test1.append_range(li);
-
+	oel::dynarray test(oel::from_range, li);
 	auto isEven = [](int i) { return i % 2 == 0; };
-	oel::erase_if(li, isEven);
-	EXPECT_TRUE(expect == li);
-	erase_if(test1, isEven);
-	EXPECT_EQ(li.size(), test1.size());
-	EXPECT_TRUE(std::equal( begin(li), end(li), test1.begin() ));
+	erase_if(li, isEven);
+
+	erase_if(test, isEven);
+	EXPECT_TRUE( std::ranges::equal(li, test) );
 }
 
 TEST(rangeTest, eraseAdjacentDup)

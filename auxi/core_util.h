@@ -14,46 +14,9 @@
 #include <cstddef> // for ptrdiff_t
 #include <type_traits>
 #include <utility> // for declval
-#include <version> // __cpp_lib_concepts, __cpp_lib_ranges
-
-
-//! Users can define (to not pay for include <ranges>)
-#ifndef OEL_STD_RANGES
-	#if __cpp_lib_ranges < 201911
-	#define OEL_STD_RANGES  0
-	#else
-	#define OEL_STD_RANGES  1
-	#endif
-#endif
+#include <version> // __cpp_static_call_operator?
 
 //! @cond INTERNAL
-
-#if OEL_STD_RANGES && __cpp_lib_ranges >= 202202
-	#define OEL_HAS_STD_ADAPTOR_CLOSURE  1
-#else
-	#define OEL_HAS_STD_ADAPTOR_CLOSURE  0
-#endif
-
-#if OEL_STD_RANGES && __cpp_lib_ranges >= 202110
-	#define OEL_RANGE_REQUIRES(...) requires __VA_ARGS__
-#else
-	#define OEL_RANGE_REQUIRES(...)
-#endif
-
-#if !__cpp_lib_concepts
-	#define OEL_REQUIRES(...)
-#else
-	#define OEL_REQUIRES(...) requires __VA_ARGS__
-
-	#if !defined _LIBCPP_VERSION || _LIBCPP_VERSION >= 15000
-	#define OEL_HAS_STD_MOVE_SENTINEL  1
-	#endif
-#endif
-
-#ifndef OEL_HAS_STD_MOVE_SENTINEL
-#define OEL_HAS_STD_MOVE_SENTINEL  0
-#endif
-
 
 #if __cpp_static_call_operator
 	#define OEL_STATIC_OP  static
@@ -64,10 +27,6 @@
 #endif
 
 #ifdef _MSC_VER
-	#if !_HAS_CXX20
-	#pragma warning(disable: 4848) // support for [[msvc::no_unique_address]] in C++17 and earlier is a vendor extension
-	#endif
-
 	#define OEL_NO_UNIQUE_ADDRESS [[msvc::no_unique_address]]
 #else
 	#define OEL_NO_UNIQUE_ADDRESS [[no_unique_address]]
@@ -107,12 +66,6 @@ using std::size_t;
 template< typename T >
 bool_constant< std::is_trivially_move_constructible_v<T> and std::is_trivially_destructible_v<T> >
 	specify_trivial_relocate(T &&);
-
-
-
-//! Same as std::enable_if_t<Condition, int>. Type int is intended as unused dummy
-template< bool Condition >
-using enable_if = typename std::enable_if<Condition, int>::type;
 
 
 

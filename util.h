@@ -69,16 +69,12 @@ inline constexpr auto as_unsigned =
 	};
 
 
-//! More generic than std::ssize, close to std::ranges::ssize
-/**
-* Ill-formed if `r.size()` is ill-formed and `begin(r)` cannot be subtracted from `end(r)` (SFINAE-friendly) */
+//! Same as std::ranges::ssize, except it can be found by ADL
 template< typename T >
-constexpr auto ssize(T && ob)
-	noexcept(noexcept( _detail::Size(ob) ))
-->	std::common_type_t< ptrdiff_t, decltype( as_signed(_detail::Size(ob)) ) >
-	{
-		return std::common_type_t< ptrdiff_t, decltype( as_signed(_detail::Size(ob)) ) >(_detail::Size(ob));
-	}
+constexpr auto ssize(T && r)
+	noexcept(noexcept( ranges::ssize(static_cast<T &&>(r)) ))
+->	decltype(          ranges::ssize(static_cast<T &&>(r)) )
+	{        return    ranges::ssize(static_cast<T &&>(r)); }
 
 
 //! Returns true if index is within bounds (for `r[index]`)
@@ -87,9 +83,9 @@ constexpr auto ssize(T && ob)
 template< typename Integer, typename SizedRangeLike >
 [[nodiscard]] constexpr bool index_valid(SizedRangeLike && r, Integer index)
 	{
-		static_assert( sizeof(Integer) >= sizeof _detail::Size(r) or std::is_unsigned_v<Integer>,
+		static_assert( sizeof(Integer) >= sizeof ranges::size(r) or std::is_unsigned_v<Integer>,
 			"Mismatched index type, please use a wider integer (or unsigned)" );
-		return as_unsigned(index) < as_unsigned(_detail::Size(r));
+		return as_unsigned(index) < as_unsigned(ranges::size(r));
 	}
 
 
@@ -115,15 +111,15 @@ struct for_overwrite_t
 };
 inline constexpr for_overwrite_t for_overwrite; //!< An instance of for_overwrite_t for convenience
 
-#if OEL_STD_RANGES && __cpp_lib_containers_ranges >= 202202
-	using std::from_range_t;
-	using std::from_range;
-#else
+#if __cpp_lib_containers_ranges < 202202
 	struct from_range_t
 	{
 		explicit from_range_t() = default;
 	};
 	inline constexpr from_range_t from_range;
+#else
+	using std::from_range_t;
+	using std::from_range;
 #endif
 
 
@@ -137,17 +133,14 @@ inline constexpr for_overwrite_t for_overwrite; //!< An instance of for_overwrit
 template< typename Iterator >
 Iterator iter_uncounted(Iterator it)  { return it; }
 
-#if __cpp_lib_concepts
-	template< typename Iterator >
-	Iterator iter_uncounted(std::counted_iterator<Iterator> it)  { return std::move(it).base(); }
+template< typename Iterator >
+Iterator iter_uncounted(std::counted_iterator<Iterator> it)  { return std::move(it).base(); }
 
-	template< typename Iterator >
-	auto     iter_uncounted(std::move_iterator< std::counted_iterator<Iterator> > it)
-		{
-			return std::move_iterator{std::move(it).base().base()};
-		}
-#endif
-
+template< typename Iterator >
+auto     iter_uncounted(std::move_iterator< std::counted_iterator<Iterator> > it)
+	{
+		return std::move_iterator{std::move(it).base().base()};
+	}
 
 
 //! Tells whether we can call member `reallocate(pointer, size_type)` on an instance of Alloc

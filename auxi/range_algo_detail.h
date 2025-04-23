@@ -13,49 +13,25 @@
 
 namespace oel::_detail
 {
-	template< typename Container >
-	auto HasUnorderErase(Container & c) -> decltype( c.unordered_erase(c.begin()), true_type() );
-
-	false_type HasUnorderErase(...);
-
-
-	template< typename Container, typename Iterator >
-	constexpr auto EraseEnd(Container & c, Iterator f)
-	->	decltype( c.erase_to_end(f) )
-	{	return    c.erase_to_end(f); }
-
-	template< typename Container, typename Iterator, typename... None >
-	constexpr void EraseEnd(Container & c, Iterator f, None...)
+	template< typename Container, typename Iter >
+	constexpr void EraseEnd(Container & c, Iter f)
 	{
-		c.erase(f, c.end());
-	}
-
-
-	template< typename Container, typename UnaryPred >
-	constexpr auto RemoveIf(Container & c, UnaryPred p)
-	->	decltype( c.remove_if(std::move(p)) )
-	{	return    c.remove_if(std::move(p)); }
-
-	template< typename Container, typename UnaryPred, typename... None >
-	constexpr void RemoveIf(Container & c, UnaryPred p, None...)
-	{
-		_detail::EraseEnd
-		(	c,
-			std::remove_if( c.begin(), c.end(), std::move(p) )
-		);
+		if constexpr( requires{ c.erase_to_end(f); } )
+			c.erase_to_end(f);
+		else
+			c.erase(f, c.end());
 	}
 
 	template< typename Container >
 	constexpr auto Unique(Container & c)
-	->	decltype( c.unique() ) { return c.unique(); }
-
-	template< typename Container, typename... None >
-	constexpr void Unique(Container & c, None...)
 	{
-		_detail::EraseEnd( c, std::unique(c.begin(), c.end()) );
+		if constexpr( requires{ c.unique(); } )
+			return c.unique();
+		else
+			_detail::EraseEnd( c, std::unique(c.begin(), c.end()) );
 	}
 
-////////////////////////////////////////////////////////////////////////////////
+
 
 	template< typename InputIter, typename RandomAccessIter >
 	InputIter Copy(InputIter src, size_t const n, RandomAccessIter const dest)

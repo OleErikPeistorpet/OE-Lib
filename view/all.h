@@ -6,10 +6,6 @@
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
 
 
-#if !OEL_STD_RANGES
-#include "counted.h"
-#include "subrange.h"
-#endif
 #include "owning.h"
 
 /** @file
@@ -23,31 +19,20 @@ struct _allFn
 	template< typename Range >
 	OEL_STATIC_OP constexpr auto operator()(Range && r) OEL_CONST_OP
 		{
-			using UnCVR = std::remove_cv_t< std::remove_reference_t<Range> >;
-			if constexpr( enable_view<UnCVR> )
+			if constexpr( ranges::enable_view< std::remove_cvref_t<Range> > )
 			{
 				return static_cast<Range &&>(r);
 			}
-		#if OEL_STD_RANGES
 			else if constexpr(
-				requires{ std::ranges::ref_view{static_cast<Range &&>(r)}; } )
-			{	return    std::ranges::ref_view{static_cast<Range &&>(r)};
+				requires{ ranges::ref_view{static_cast<Range &&>(r)}; } )
+			{	return    ranges::ref_view{static_cast<Range &&>(r)};
 			}
-		#else
-			else if constexpr( std::is_lvalue_reference_v<Range> )
-			{
-				if constexpr( range_is_sized<Range> )
-					return view::counted( oel::begin_(r), oel::ssize(r) );
-				else
-					return view::subrange( oel::begin_(r), oel::end_(r) );
-			}
-		#endif
 			else
 			{	return view::owning( static_cast<Range &&>(r) );
 			}
 		}
 };
-//! Very similar to std::views::all
+//! Nearly same as std::views::all
 inline constexpr _allFn all;
 
 }

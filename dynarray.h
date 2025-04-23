@@ -255,16 +255,13 @@ public:
 				_detail::OutOfRange::raise();
 		}
 
-	friend bool operator==(const dynarray & left, const dynarray & right)
-		{
-			return left._m.size == right._m.size and
-			       std::equal(left.begin(), left.end(), right.begin());
-		}
+	friend bool operator==(const dynarray & left, const dynarray & right)  { return ranges::equal(left, right); }
+
 	friend bool operator!=(const dynarray & left, const dynarray & right)  { return !(left == right); }
 
 	friend bool operator <(const dynarray & left, const dynarray & right)
 		{
-			return std::lexicographical_compare(left.begin(), left.end(), right.begin(), right.end());
+			return ranges::lexicographical_compare(left, right);
 		}
 	friend bool operator >(const dynarray & left, const dynarray & right)  { return right < left; }
 
@@ -602,8 +599,8 @@ typename dynarray<T, Alloc>::iterator
 	static_assert( _detail::rangeIsForwardOrSized<Range>,
 		"insert_range requires that source models std::ranges::forward_range or that source.size() is valid" );
 
-	auto       first = iter_uncounted(oel::begin_(source));
-	auto const count = _detail::UDist(source);
+	auto       first = iter_uncounted(ranges::begin(source));
+	auto const count = as_unsigned(ranges::distance(source));
 
 	size_t const bytesAfterPos{sizeof(T) * (_pEnd() - pPos)};
 	T * dLast;
@@ -658,10 +655,7 @@ template< typename T, typename Alloc >
 template< typename... Args >
 inline T & dynarray<T, Alloc>::emplace_back(Args &&... args) &
 {
-	if( _m.size == _m.capacity )
-#if __has_cpp_attribute(unlikely)
-		[[unlikely]]
-#endif	// braces here cause gcc 9 warning (Wattributes)
+	if( _m.size == _m.capacity ) [[unlikely]]
 		_growByOne();
 
 	_alloTrait::construct( _m.allo, _pEnd(), static_cast<Args &&>(args)... );
@@ -680,8 +674,8 @@ inline void dynarray<T, Alloc>::append_range(InputRange && source)
 	if constexpr( _detail::rangeIsForwardOrSized<InputRange> )
 	{
 		_doAppend(
-			iter_uncounted(oel::begin_(source)),
-			_detail::UDist(source) );
+			iter_uncounted(ranges::begin(source)),
+			as_unsigned(ranges::distance(source)) );
 	}
 	else
 	{	for( auto && e : source )
@@ -696,8 +690,8 @@ inline void dynarray<T, Alloc>::assign_range(InputRange && source)
 	if constexpr( _detail::rangeIsForwardOrSized<InputRange> )
 	{
 		_doAssign(
-			iter_uncounted(oel::begin_(source)),
-			_detail::UDist(source) );
+			iter_uncounted(ranges::begin(source)),
+			as_unsigned(ranges::distance(source)) );
 	}
 	else
 	{	clear();
@@ -875,10 +869,7 @@ typename dynarray<T, Alloc>::iterator
 
 template< typename InputRange, typename Alloc = allocator<> >
 dynarray(from_range_t, InputRange &&, Alloc = {})
-->	dynarray<
-		iter_value_t< iterator_t<InputRange> >,
-		Alloc
-	>;
+->	dynarray< ranges::range_value_t<InputRange>, Alloc >;
 
 #if defined __GNUC__ && __GNUC__ < 12 && !defined __clang__
 	template< typename T, typename A >
