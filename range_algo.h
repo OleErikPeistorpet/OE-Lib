@@ -29,10 +29,9 @@ template< typename Alloc, typename... Ranges >
 auto concat_to_dynarray_with_alloc(Alloc a, Ranges &&... sources)
 	{
 		static_assert(( ... and _detail::rangeIsForwardOrSized<Ranges> ));
-		using T = std::common_type_t<
-				iter_value_t< iterator_t<Ranges> >...
-			>;
-		size_t const counts[]{ _detail::UDist(sources)... };
+		using T = std::common_type_t< ranges::range_value_t<Ranges>... >;
+
+		size_t const counts[]{ as_unsigned(ranges::distance(sources))... };
 
 		size_t sum{};
 		for( auto n : counts )
@@ -41,7 +40,7 @@ auto concat_to_dynarray_with_alloc(Alloc a, Ranges &&... sources)
 		auto d = dynarray<T, Alloc>(reserve, sum, std::move(a));
 
 		auto * nIt = counts;
-		(..., d.append_range( view::counted(oel::begin_(sources), *nIt++) ));
+		(..., d.append_range( view::counted(ranges::begin(sources), *nIt++) ));
 
 		return d;
 	}
@@ -63,33 +62,34 @@ auto concat_to_dynarray(Ranges &&... sources)
 	}
 
 
-/** @brief Erase the element at index from container without maintaining order of elements after index.
-*
+//! Erase the element at index from container without maintaining order of elements after index
+/**
 * Constant complexity (compared to linear in the distance between position and last for standard erase).
 * The end iterator and any iterator, pointer and reference referring to the last element may become invalid. */
 template< typename Integer, typename RandomAccessContainer >
 constexpr void unordered_erase(RandomAccessContainer & c, Integer index)
+{
+	if constexpr( requires{ c.unordered_erase(c.begin() + index); } )
 	{
-		if constexpr( decltype( _detail::HasUnorderErase(c) )::value )
-		{
-			c.unordered_erase(c.begin() + index);
-		}
-		else
-		{	c[index] = std::move(c.back());
-			c.pop_back();
-		}
+		c.unordered_erase(c.begin() + index);
+	}
+	else
+	{	c[index] = std::move(c.back());
+		c.pop_back();
+	}
+}
+
+//! Same as `std::erase_if` for dynarray, but returns void
+template< typename Container, typename UnaryPredicate >
+constexpr void erase_if(Container & c, UnaryPredicate p)
+	{
+		c.erase_to_end(std::remove_if( c.begin(), c.end(), std::move(p) ));
 	}
 
-/** @brief Erase from container all elements for which predicate returns true
-*
-* This mimics `std::erase_if` (C++20) for sequence containers  */
-template< typename Container, typename UnaryPredicate >
-constexpr void erase_if(Container & c, UnaryPredicate p)   { _detail::RemoveIf(c, std::move(p)); }
+//! Erase consecutive duplicate elements in container
 /**
-* @brief Erase consecutive duplicate elements in container
-*
 * Calls Container::unique if available (with fallback std::unique).
-* To erase duplicates anywhere, sort container contents first. (Or just use std::set or unordered_set)  */
+* To erase duplicates anywhere, sort container contents first. (Or just use something like std::set)  */
 template< typename Container >
 constexpr void erase_adjacent_dup(Container & c)   { _detail::Unique(c); }
 
@@ -98,13 +98,9 @@ constexpr void erase_adjacent_dup(Container & c)   { _detail::Unique(c); }
 template< typename Range >
 struct copy_return
 {
-	using _borrowedIter =
-		#if OEL_STD_RANGES
-			std::ranges::borrowed_iterator_t<Range>;
-		#else
-			iterator_t<Range>;
-		#endif
-	using _uncountedBorrowedIter = decltype( iter_uncounted(std::declval<_borrowedIter>()) );
+	using _uncountedBorrowedIter = decltype
+		(	iter_uncounted(std::declval< ranges::borrowed_iterator_t<Range> >())
+		);
 
 	_uncountedBorrowedIter in;
 };
@@ -119,8 +115,8 @@ template< typename SizedRange, typename RandomAccessIter >  inline
 auto unchecked_copy(SizedRange && source, RandomAccessIter dest)
 ->	copy_return<SizedRange>
 	{
-		return{ _detail::Copy(iter_uncounted( oel::begin_(source) ),
-		                      _detail::Size(source),
+		return{ _detail::Copy(iter_uncounted( ranges::begin(source) ),
+		                      ranges::size(source),
 		                      dest) };
 	}
 //! Copies as many elements from source range as will fit in dest range
@@ -132,16 +128,16 @@ template< typename SizedRange, typename RandomAccessRange >
 auto copy_fit(SizedRange && source, RandomAccessRange && dest)
 ->	copy_return<SizedRange>
 	{
-		auto       n        = as_unsigned(_detail::Size(source));
-		auto const destSize = as_unsigned(_detail::Size(dest));
+		auto       n        = ranges::size(source);
+		auto const destSize = ranges::size(dest);
 		if( n > destSize )
 			n = destSize;
 
 		return{
 			_detail::Copy
-			(	iter_uncounted(oel::begin_(source)),
+			(	iter_uncounted(ranges::begin(source)),
 				n,
-				oel::begin_(dest)
+				ranges::begin(dest)
 			) };
 	}
 
