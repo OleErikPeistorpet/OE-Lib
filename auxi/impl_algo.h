@@ -83,7 +83,7 @@ namespace oel::_detail
 	#undef OEL_CHECK_NULL_MEMCPY
 
 
-	struct ValueInit
+	struct ValueConstruct
 	{
 		template< typename Alloc, typename T >
 		static void call(T *__restrict first, size_t const n, [[maybe_unused]] Alloc a)
@@ -109,14 +109,14 @@ namespace oel::_detail
 		}
 	};
 
-	struct DefaultInit
+	struct DefaultConstruct
 	{
 		template< typename Alloc, typename T >
 		static void call(T *__restrict p, size_t const n, Alloc a)
 		{
 			if constexpr( !std::is_trivially_default_constructible_v<T> )
 			{
-				ValueInit::call(p, n, std::move(a));
+				ValueConstruct::call(p, n, std::move(a));
 			}
 			else
 			{	(void) p; (void) n; (void) a;
