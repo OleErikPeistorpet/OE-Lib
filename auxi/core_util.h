@@ -11,12 +11,10 @@
 #if defined _MSC_EXTENSIONS && _MSC_VER < 1930
 #include <iso646.h> // and, or
 #endif
-#if __has_include(<version>)
-#include <version> // __cpp_lib_concepts, __cpp_lib_ranges
-#endif
 #include <cstddef> // for ptrdiff_t
 #include <type_traits>
 #include <utility> // for declval
+#include <version> // __cpp_lib_concepts, __cpp_lib_ranges
 
 
 //! Users can define (to not pay for include <ranges>)
@@ -42,7 +40,7 @@
 	#define OEL_RANGE_REQUIRES(...)
 #endif
 
-#if __cpp_lib_concepts < 201907
+#if !__cpp_lib_concepts
 	#define OEL_REQUIRES(...)
 #else
 	#define OEL_REQUIRES(...) requires __VA_ARGS__
@@ -57,12 +55,20 @@
 #endif
 
 
-#ifdef __GNUC__
-	#define OEL_ALWAYS_INLINE [[gnu::always_inline]]
-#elif _MSC_VER
+#ifdef _MSC_VER
+	#if !_HAS_CXX20
+	#pragma warning(disable: 4848) // support for [[msvc::no_unique_address]] in C++17 and earlier is a vendor extension
+	#endif
+
+	#define OEL_NO_UNIQUE_ADDRESS [[msvc::no_unique_address]]
+#else
+	#define OEL_NO_UNIQUE_ADDRESS [[no_unique_address]]
+#endif
+
+#ifdef _MSC_VER
 	#define OEL_ALWAYS_INLINE __forceinline
 #else
-	#define OEL_ALWAYS_INLINE
+	#define OEL_ALWAYS_INLINE [[gnu::always_inline]]
 #endif
 
 

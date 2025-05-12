@@ -190,7 +190,7 @@ int * end(EmptyRandomAccessRange)   { return {}; }
 TEST(utilTest, detailSize_rangeNoMember)
 {
 	EmptyRandomAccessRange r;
-	static_assert(oel::range_is_sized<decltype(r)>);
+	static_assert(oel::range_is_sized< decltype(r) >);
 	EXPECT_EQ(0, oel::_detail::Size(r));
 }
 
@@ -235,8 +235,8 @@ TEST(utilTest, detailCountOrEnd_disabledSize)
 	A src{1};
 	auto v = oel::view::subrange(TooSimpleIter<A::iterator>{src.begin()}, src.end());
 
-	static_assert( !oel::range_is_sized<decltype(v)> );
-	static_assert(oel::_detail::rangeIsForwardOrSized<decltype(v)>);
+	static_assert(!oel::range_is_sized< decltype(v) >);
+	static_assert(oel::_detail::rangeIsForwardOrSized< decltype(v) >);
 
 	auto n = oel::_detail::UDist(v);
 	EXPECT_EQ(1u, n);

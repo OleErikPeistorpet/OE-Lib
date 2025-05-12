@@ -163,12 +163,13 @@ TEST(viewTest, viewTransformBasics)
 	auto v2 = view::transform(r, MoveOnlyF{});
 	auto itMoveOnly = v2.begin();
 
-	using IEmptyLambda = decltype(v.begin());
+	using IEmptyLambda = decltype( v.begin() );
 
 	static_assert(std::is_same_v< IEmptyLambda::iterator_category, std::random_access_iterator_tag >);
 	static_assert(std::is_same_v< decltype(itMoveOnly)::iterator_category, std::input_iterator_tag >);
 	static_assert(std::is_same_v< decltype(itMoveOnly++), void >);
-	static_assert(sizeof(IEmptyLambda) == sizeof(Elem *), "Not critical, this assert can be removed");
+	static_assert(sizeof(IEmptyLambda) == sizeof(Elem *));
+	static_assert(sizeof v == sizeof v.base(), "Not critical, this assert can be removed");
 #if OEL_STD_RANGES
 	static_assert(std::ranges::random_access_range< decltype(v) >);
 	static_assert(std::ranges::input_range< decltype(v2) >);
@@ -284,7 +285,7 @@ TEST(viewTest, viewTransformMutableLambda)
 	int dummy[3];
 	auto v = view::transform(dummy, iota);
 
-	using I = decltype(v.begin());
+	using I = decltype( v.begin() );
 	static_assert(std::is_same_v<I::iterator_category, std::input_iterator_tag>);
 #if OEL_STD_RANGES
 	static_assert(!std::forward_iterator<I>);
@@ -446,7 +447,7 @@ TEST(viewTest, viewMoveEndDifferentType)
 #if OEL_STD_RANGES
 	static_assert(std::ranges::enable_borrowed_range< decltype(v) >);
 #endif
-	static_assert(oel::range_is_sized<decltype(v)>);
+	static_assert(oel::range_is_sized< decltype(v) >);
 	EXPECT_NE(v.begin(), v.end());
 	EXPECT_EQ(src + 1, v.end().base().se);
 }

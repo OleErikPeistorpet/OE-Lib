@@ -7,7 +7,7 @@
 
 
 #include "../auxi/range_traits.h"
-#if __cpp_lib_concepts >= 201907
+#if __cpp_lib_concepts
 #include "subrange.h"
 #endif
 
@@ -33,7 +33,6 @@ public:
 	>
 	constexpr Iterator end() const   { return _begin + _size; }
 
-	OEL_ALWAYS_INLINE
 	constexpr auto size() const noexcept    { return std::make_unsigned_t<difference_type>(_size); }
 
 	constexpr bool empty() const noexcept   { return 0 == _size; }
@@ -55,7 +54,7 @@ namespace view
 inline constexpr auto counted =
 	[](auto iterator, auto n)
 	{
-	#if __cpp_lib_concepts >= 201907
+	#if __cpp_lib_concepts
 		if constexpr( !iter_is_random_access< decltype(iterator) > )
 		{
 			return subrange(

@@ -16,7 +16,7 @@
 namespace oel
 {
 
-#if __cpp_lib_concepts >= 201907
+#if __cpp_lib_concepts
 
 	constexpr auto to_pointer_contiguous(std::contiguous_iterator auto it) noexcept
 	{

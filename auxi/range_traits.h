@@ -79,15 +79,15 @@ using iterator_t = decltype( oel::begin_(std::declval<Range &>()) );
 template< typename Range >
 using sentinel_t = decltype( oel::end_(std::declval<Range &>()) );
 
-#if __cpp_lib_concepts < 201907
+#if __cpp_lib_concepts
+	using std::iter_difference_t;
+	using std::iter_value_t;
+#else
 	template< typename Iterator >
 	using iter_difference_t = typename std::iterator_traits<Iterator>::difference_type;
 
 	template< typename Iterator >
 	using iter_value_t = typename std::iterator_traits<Iterator>::value_type;
-#else
-	using std::iter_difference_t;
-	using std::iter_value_t;
 #endif
 
 //! May fail for std::output_iterator_tag
@@ -97,11 +97,11 @@ inline constexpr bool iter_is  =  std::is_base_of_v< Tag, decltype( _detail::Che
 template< typename Iterator >
 inline constexpr bool iter_is_random_access = iter_is<Iterator, std::random_access_iterator_tag>;
 
-//! Partial emulation of std::sized_sentinel_for (C++20)
+//! Partial emulation of std::sized_sentinel_for
 /**
 * Let i be an Iterator and s a Sentinel. If `s - i` is well-formed, then this value specifies whether
 * that subtraction is invalid or not O(1). Must be specialized for some iterator, sentinel pairs. */
-#if __cpp_lib_concepts < 201907
+#if !__cpp_lib_concepts
 	template< typename Sentinel, typename Iterator >
 	inline constexpr bool disable_sized_sentinel_for = !iter_is_random_access<Iterator>;
 #else

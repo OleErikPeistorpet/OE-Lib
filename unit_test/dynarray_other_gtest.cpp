@@ -27,10 +27,10 @@ namespace
 	using Iter = dynarray<float>::iterator;
 	using ConstIter = dynarray<float>::const_iterator;
 
-#if __cpp_lib_ranges >= 201907
+#if __cpp_lib_ranges
 	static_assert(std::ranges::contiguous_range< dynarray<float> >);
 #endif
-#if __cpp_lib_concepts >= 201907
+#if __cpp_lib_concepts
 	static_assert(std::contiguous_iterator<Iter>);
 	static_assert(std::contiguous_iterator<ConstIter>);
 	static_assert(std::sized_sentinel_for<ConstIter, Iter>);

@@ -70,7 +70,7 @@ namespace oel::_detail
 		#endif
 			for( size_t i{}; i != n; ++i )
 			{
-				::new(static_cast<void *>(dest + i)) T( std::move(src[i]) );
+				::new( static_cast<void *>(dest + i) ) T( std::move(src[i]) );
 				src[i].~T();
 			}
 			return dest + n;
@@ -108,11 +108,11 @@ namespace oel::_detail
 	struct DefaultInit
 	{
 		template< typename Alloc, typename T >
-		static void call(T *__restrict first, T *const last, Alloc & a)
+		static void call(T *__restrict first, T *const last, Alloc a)
 		{
 			if constexpr( !std::is_trivially_default_constructible_v<T> )
 			{
-				ValueInit::call(first, last, a);
+				ValueInit::call(first, last, std::move(a));
 			}
 			else
 			{	(void) first; (void) last; (void) a;

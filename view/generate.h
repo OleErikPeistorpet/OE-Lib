@@ -23,7 +23,7 @@ namespace _detail
 	{
 		using FnRef = const G &;
 
-		MakeAssignable<G> f;
+		OEL_NO_UNIQUE_ADDRESS MakeAssignable<G> f;
 	};
 
 	template< typename G >
@@ -31,7 +31,7 @@ namespace _detail
 	{
 		using FnRef = G &;
 
-		MakeAssignable<G> mutable f;
+		OEL_NO_UNIQUE_ADDRESS MakeAssignable<G> mutable f;
 	};
 }
 
@@ -76,8 +76,8 @@ struct _generateFn
 		{
 			return counted( generate_iterator{std::move(g)}, count );
 		}
-#if __cpp_lib_concepts >= 201907
 
+#if __cpp_lib_concepts
 	//! Returns an unbounded view that generates elements by calling the given generator function
 	/**
 	* Almost same as `generate` in the Range-v3 library. */
