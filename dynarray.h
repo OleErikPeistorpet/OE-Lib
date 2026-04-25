@@ -530,22 +530,9 @@ private:
 		return _insertReallocImpl(newCap, pos, count);
 	}
 
-	T * _emplaceRealloc(T *__restrict pos, T *__restrict destroyOnFail)
+	T * _emplaceRealloc(T * pos)
 	{
-		struct Guard
-		{
-			T * destroy;
-
-			~Guard()
-			{
-				if( destroy )
-					destroy-> ~T();
-			}
-		} exit{destroyOnFail};
-
-		pos = _insertReallocImpl(_calcCapAddOne(), pos, 1);
-		exit.destroy = nullptr;
-		return pos;
+		return _insertReallocImpl(_calcCapAddOne(), pos, 1);
 	}
 };
 
@@ -561,16 +548,14 @@ typename dynarray<T, Alloc>::iterator
 	_debugSizeUpdater guard{_m};  \
 	\
 	auto pPos = const_cast<T *>(to_pointer_contiguous(pos));  \
+	auto const bytesAfterPos = sizeof(T) * (_m.end - pPos);  \
+	\
 	OEL_ASSERT(_m.data <= pPos and pPos <= _m.end);
 
 	OEL_DYNARR_INSERT_STEP1
 
-	// Temporary in case constructor throws or args refer to an element of this dynarray
-	alignas(T) unsigned char tmp[sizeof(T)];
-	_alloTrait::construct( _m.allo, reinterpret_cast<T *>(&tmp), static_cast<Args &&>(args)... );
 	if( _m.end < _m.reservEnd )
 	{	// Relocate [pos, end) to [pos + 1, end + 1)
-		size_t const bytesAfterPos{sizeof(T) * (_m.end - pPos)};
 		std::memmove(
 			static_cast<void *>(pPos + 1),
 			static_cast<const void *>(pPos),
@@ -578,10 +563,22 @@ typename dynarray<T, Alloc>::iterator
 		++_m.end;
 	}
 	else
-	{	pPos = _emplaceRealloc( pPos, reinterpret_cast<T *>(&tmp) );
+	{	pPos = _emplaceRealloc(pPos);
 	}
-	std::memcpy( static_cast<void *>(pPos), &tmp, sizeof(T) ); // relocate the new element to pos
 
+	OEL_TRY_
+	{
+		_alloTrait::construct( _m.allo, pPos, static_cast<Args &&>(args)... );
+	}
+	OEL_CATCH_ALL
+	{	// relocate back to fill hole
+		std::memmove(
+			static_cast<void *>(pPos),
+			static_cast<const void *>(pPos + 1),
+			bytesAfterPos );
+		--_m.end;
+		OEL_RETHROW;
+	}
 	return _detail::MakeDynarrIter(_m, pPos);
 }
 
@@ -599,7 +596,6 @@ typename dynarray<T, Alloc>::iterator
 	auto       first = iter_uncounted(oel::begin_(source));
 	auto const count = _detail::UDist(source);
 
-	size_t const bytesAfterPos{sizeof(T) * (_m.end - pPos)};
 	T * dLast;
 	if( _spareCapacity() >= count )
 	{

@@ -564,18 +564,20 @@ TEST_F(dynarrayTest, insertTrivialAndCheckReturn)
 
 TEST_F(dynarrayTest, insertRefFromSelf)
 {
-	{	dynarrayTrackingAlloc<TrivialRelocat> test;
+	{	dynarrayTrackingAlloc<TrivialRelocat> test(oel::reserve, 2);
 
 		test.emplace(test.begin(), 7);
 
-		test.insert(test.begin(), test.back());
+		test.insert(test.end(), test.front());
 
-		EXPECT_EQ(7, *test.front());
+		EXPECT_EQ(7, *test.back());
 
-		test.back() = TrivialRelocat{8};
-		test.insert(test.begin(), test.back());
+		test.front() = TrivialRelocat{8};
+		test.reserve(3);
+		test.insert(test.begin() + 1, test.front());
 
-		EXPECT_EQ(8, *test.front());
+		EXPECT_EQ(8, *test[1]);
+		EXPECT_EQ(7, *test.back());
 	}
 	EXPECT_EQ(TrivialRelocat::nConstructions - 1, g_allocCount.nConstructCalls);
 }
