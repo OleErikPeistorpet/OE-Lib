@@ -5,6 +5,7 @@
 #include "dynarray.h"
 #include "optimize_ext/std_tuple.h"
 #include "optimize_ext/std_variant.h"
+#include "view/subrange.h"
 
 #include "gtest/gtest.h"
 #include <list>
