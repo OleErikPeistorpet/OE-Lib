@@ -25,8 +25,7 @@ using FL = std::forward_list<int>;
 TEST(viewTest, viewAll)
 {
 	{	using V = oel::_moveView< oel::_countedView<int *> >;
-		V const v{{nullptr, 0}};
-		static_assert(std::is_same_v< decltype( view::all(v) ), V >);
+		static_assert(std::is_same_v< view::all_t<const V &>, V >);
 	}
 
 	auto v = view::all(FL{7});
@@ -43,6 +42,8 @@ TEST(viewTest, viewAll)
 TEST(viewTest, viewAllSized)
 {
 	using Sized = std::array<int, 2>;
+
+	static_assert(std::is_same_v< view::all_t<Sized>, oel::_owningView<Sized> >);
 
 	Sized c{7, 8};
 	auto v = view::all(c);
