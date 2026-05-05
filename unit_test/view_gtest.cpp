@@ -39,6 +39,8 @@ TEST(viewTest, viewAllSized)
 {
 	using Sized = std::array<int, 2>;
 
+	static_assert(std::is_same_v< view::all_t<Sized>, oel::_owningView<Sized> >);
+
 	Sized c{7, 8};
 	auto v = view::all(c);
 #if OEL_STD_RANGES
@@ -57,8 +59,7 @@ TEST(viewTest, viewAllSized)
 TEST(viewTest, viewAllLvalue)
 {
 	{	using V = oel::_moveView< oel::_countedView<int *> >;
-		V const v{{nullptr, 0}};
-		static_assert(std::is_same_v< decltype( view::all(v) ), V >);
+		static_assert(std::is_same_v< view::all_t<const V &>, V >);
 	}
 
 	FL const c{7, 8};
