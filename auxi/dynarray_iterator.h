@@ -29,7 +29,7 @@ inline namespace debug
 * Note: value-initialized iterators are valid to compare,
 * and one compares different to any iterator from a dynarray with non-zero capacity. */
 template< typename Ptr >
-struct dynarray_iterator
+struct _dynarrayIterator
 {
 	using iterator_category = std::random_access_iterator_tag;
 #if __cpp_lib_concepts
@@ -41,7 +41,7 @@ struct dynarray_iterator
 	using pointer         = Ptr;
 	using reference       = decltype( *Ptr{} );
 
-	using const_type = dynarray_iterator<const value_type *>;
+	using const_type = _dynarrayIterator<const value_type *>;
 
 	OEL_ALWAYS_INLINE
 	operator const_type() const noexcept
@@ -62,57 +62,57 @@ struct dynarray_iterator
 		}
 
 	OEL_ALWAYS_INLINE
-	dynarray_iterator & operator++() & noexcept
+	_dynarrayIterator & operator++() & noexcept
 		{
 			++_pElem;
 			return *this;
 		}
 	OEL_ALWAYS_INLINE
-	dynarray_iterator & operator--() & noexcept
+	_dynarrayIterator & operator--() & noexcept
 		{
 			--_pElem;
 			return *this;
 		}
 
-	dynarray_iterator operator++(int) & noexcept
+	_dynarrayIterator operator++(int) & noexcept
 		{	// post-increment
 			auto tmp = *this;
 			++_pElem;
 			return tmp;
 		}
-	dynarray_iterator operator--(int) & noexcept
+	_dynarrayIterator operator--(int) & noexcept
 		{	// post-decrement
 			auto tmp = *this;
 			--_pElem;
 			return tmp;
 		}
 
-	dynarray_iterator & operator+=(difference_type offset) & noexcept
+	_dynarrayIterator & operator+=(difference_type offset) & noexcept
 		{
 			_pElem += offset;
 			return *this;
 		}
-	dynarray_iterator & operator-=(difference_type offset) & noexcept
+	_dynarrayIterator & operator-=(difference_type offset) & noexcept
 		{
 			_pElem -= offset;
 			return *this;
 		}
 
-	friend dynarray_iterator operator +(difference_type offset, dynarray_iterator it) noexcept  { return it += offset; }
+	friend _dynarrayIterator operator +(difference_type offset, _dynarrayIterator it) noexcept  { return it += offset; }
 	[[nodiscard]]
-	friend dynarray_iterator operator +(dynarray_iterator it, difference_type offset) noexcept
+	friend _dynarrayIterator operator +(_dynarrayIterator it, difference_type offset) noexcept
 		{
 			it._pElem += offset;
 			return it;
 		}
 	[[nodiscard]]
-	friend dynarray_iterator operator -(dynarray_iterator it, difference_type offset) noexcept
+	friend _dynarrayIterator operator -(_dynarrayIterator it, difference_type offset) noexcept
 		{
 			it._pElem -= offset;
 			return it;
 		}
 
-	friend difference_type operator -(const dynarray_iterator & left, const dynarray_iterator & right) noexcept
+	friend difference_type operator -(const _dynarrayIterator & left, const _dynarrayIterator & right) noexcept
 		{
 			return left._pElem - right._pElem;
 		}
@@ -124,27 +124,27 @@ struct dynarray_iterator
 			return *tmp;
 		}
 
-	friend bool operator==(const dynarray_iterator & left, const dynarray_iterator & right) noexcept
+	friend bool operator==(const _dynarrayIterator & left, const _dynarrayIterator & right) noexcept
 		{
 			return left._pElem == right._pElem;
 		}
-	friend bool operator!=(const dynarray_iterator & left, const dynarray_iterator & right) noexcept
+	friend bool operator!=(const _dynarrayIterator & left, const _dynarrayIterator & right) noexcept
 		{
 			return left._pElem != right._pElem;
 		}
-	friend bool operator <(const dynarray_iterator & left, const dynarray_iterator & right) noexcept
+	friend bool operator <(const _dynarrayIterator & left, const _dynarrayIterator & right) noexcept
 		{
 			return left._pElem < right._pElem;
 		}
-	friend bool operator >(const dynarray_iterator & left, const dynarray_iterator & right) noexcept
+	friend bool operator >(const _dynarrayIterator & left, const _dynarrayIterator & right) noexcept
 		{
 			return left._pElem > right._pElem;
 		}
-	friend bool operator<=(const dynarray_iterator & left, const dynarray_iterator & right) noexcept
+	friend bool operator<=(const _dynarrayIterator & left, const _dynarrayIterator & right) noexcept
 		{
 			return left._pElem <= right._pElem;
 		}
-	friend bool operator>=(const dynarray_iterator & left, const dynarray_iterator & right) noexcept
+	friend bool operator>=(const _dynarrayIterator & left, const _dynarrayIterator & right) noexcept
 		{
 			return left._pElem >= right._pElem;
 		}
@@ -166,14 +166,14 @@ struct dynarray_iterator
 
 //! To raw pointer (unchecked)
 template< typename Ptr >  inline
-Ptr to_pointer_contiguous(const dynarray_iterator<Ptr> & it) noexcept  { return it._pElem; }
+Ptr to_pointer_contiguous(const _dynarrayIterator<Ptr> & it) noexcept  { return it._pElem; }
 
 } // namespace oel
 
 template< typename Ptr >
-struct std::pointer_traits< oel::dynarray_iterator<Ptr> >
+struct std::pointer_traits< oel::_dynarrayIterator<Ptr> >
 {
-    using pointer         = oel::dynarray_iterator<Ptr>;
+    using pointer         = oel::_dynarrayIterator<Ptr>;
     using difference_type = typename pointer::difference_type;
     using element_type    = typename std::pointer_traits<Ptr>::element_type;
 
@@ -195,11 +195,11 @@ namespace oel::_detail
 		if( parent.data )
 		{
 			auto const h = _detail::DebugHeaderOf(parent.data);
-			return dynarray_iterator<Ptr>{pos, h, h->id};
+			return _dynarrayIterator<Ptr>{pos, h, h->id};
 		}
 		else
 		{	auto id = reinterpret_cast<std::uintptr_t>(&parent);
-			return dynarray_iterator<Ptr>{pos, &_detail::headerNoAllocation, id};
+			return _dynarrayIterator<Ptr>{pos, &_detail::headerNoAllocation, id};
 		}
 	#else
 		(void) parent;

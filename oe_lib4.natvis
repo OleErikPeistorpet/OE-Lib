@@ -5,7 +5,7 @@
 		<DisplayString>{{size={_m.end - _m.data} back={_m.end[-1]}}}</DisplayString>
 		<Expand>
 			<Item Name="[capacity]" ExcludeView="simple">_m.reservEnd - _m.data</Item>
-			<Item Name="[allocator]" ExcludeView="simple">($T2 &amp;)_m</Item>
+			<Item Name="[allocator]" ExcludeView="simple">_m.allo</Item>
 			<Item Name="[mem header]" ExcludeView="simple" Condition="_m.data">
 				((oel::_detail::DebugAllocationHeader *)_m.data)[-1]
 			</Item>
@@ -20,7 +20,7 @@
 		<DisplayString>{{size={_m.end - _m.data} back={_m.end[-1]}}}</DisplayString>
 		<Expand>
 			<Item Name="[capacity]" ExcludeView="simple">_m.reservEnd - _m.data</Item>
-			<Item Name="[allocator]" ExcludeView="simple">($T2 &amp;)_m</Item>
+			<Item Name="[allocator]" ExcludeView="simple">_m.allo</Item>
 			<ArrayItems>
 				<Size>_m.end - _m.data</Size>
 				<ValuePointer>_m.data</ValuePointer>
@@ -28,7 +28,7 @@
 		</Expand>
 	</Type>
 
-	<Type Name="oel::debug::dynarray_iterator&lt;*&gt;">
+	<Type Name="oel::debug::_dynarrayIterator&lt;*&gt;">
 		<DisplayString Condition="!_pElem">no allocation</DisplayString>
 		<DisplayString Condition="_header-&gt;id != _allocationId">invalidated</DisplayString>
 		<DisplayString Condition="_pElem - ($T1)(_header + 1) == _header-&gt;nObjects">end</DisplayString>

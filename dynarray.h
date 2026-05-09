@@ -72,8 +72,8 @@ public:
 	using size_type       = size_t;
 
 #if OEL_MEM_BOUND_DEBUG_LVL
-	using iterator       = debug::dynarray_iterator<T *>;
-	using const_iterator = debug::dynarray_iterator<const T *>;
+	using iterator       = debug::_dynarrayIterator<T *>;
+	using const_iterator = debug::_dynarrayIterator<const T *>;
 #else
 	using iterator       = T *;
 	using const_iterator = const T *;
