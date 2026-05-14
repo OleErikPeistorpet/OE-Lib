@@ -14,6 +14,18 @@
 
 namespace oel::_detail
 {
+	template< typename T >
+	struct
+	#ifdef __GNUC__
+		[[gnu::may_alias]]
+	#endif
+		RelocateWrap
+	{
+		alignas(T) unsigned char bytes[sizeof(T)];
+	};
+
+
+
 	struct LengthError
 	{	// Exception throwing has been split out from templates to avoid bloat
 		[[noreturn]] static void raise()
