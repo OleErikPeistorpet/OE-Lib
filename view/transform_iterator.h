@@ -90,6 +90,12 @@ public:
 			return std::move(it);
 		}
 
+	friend auto iter_uncounted(transform_iterator ti)
+		{
+			return transform_iterator<UnaryFunc, decltype( iter_uncounted(std::move(ti).it) )>
+					{std::move(ti).fn, iter_uncounted( std::move(ti).it )};
+		}
+
 	constexpr reference operator*() const
 		{
 			typename _super::FnRef f = this->fn;

@@ -152,6 +152,19 @@ TEST(rangeTest, copyFit)
 		EXPECT_TRUE(std::next(li.begin())->empty());
 		EXPECT_TRUE(end(li) == sLast.base());
 	}
+	{
+		int src[] {1, 2, 3};
+		std::array<int, 3> dest;
+		auto f = [](int i) { return i + i; };
+		auto it = oel::copy_fit(src | view::transform(f) | view::move, dest).in;
+		EXPECT_EQ(2, dest[0]);
+		EXPECT_EQ(4, dest[1]);
+		EXPECT_EQ(6, dest[2]);
+		using TI = oel::transform_iterator< decltype(f), int * >;
+		static_assert(std::is_same_v< decltype(it), std::move_iterator<TI> >);
+		using I = decltype( oel::copy_fit(src | view::transform(f), dest).in );
+		static_assert(std::is_same_v<I, TI>);
+	}
 	std::array<int, 3> dest;
 	auto f = [] { return 42; };
 	auto it = oel::copy_fit(view::generate(f, 3) | view::move, dest).in;
@@ -159,8 +172,6 @@ TEST(rangeTest, copyFit)
 	EXPECT_EQ(42, dest[1]);
 	EXPECT_EQ(42, dest[2]);
 	static_assert(std::is_same_v< decltype(it), std::move_iterator< oel::generate_iterator< decltype(f) > > >);
-	using I = decltype( oel::copy_fit(view::generate(f, 3), dest).in );
-	static_assert(std::is_same_v< I, oel::generate_iterator< decltype(f) > >);
 }
 
 TEST(rangeTest, copyRangeMutableBeginSize)

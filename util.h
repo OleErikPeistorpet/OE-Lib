@@ -126,14 +126,13 @@ Iterator iter_uncounted(Iterator it)  { return it; }
 #if __cpp_lib_concepts
 	template< typename Iterator >
 	Iterator iter_uncounted(std::counted_iterator<Iterator> it)  { return std::move(it).base(); }
-
-	template< typename Iterator >
-	auto     iter_uncounted(std::move_iterator< std::counted_iterator<Iterator> > it)
-		{
-			return std::move_iterator{std::move(it).base().base()};
-		}
 #endif
 
+template< typename Iterator >
+auto iter_uncounted(std::move_iterator<Iterator> it)
+	{
+		return std::move_iterator{iter_uncounted( std::move(it).base() )};
+	}
 
 
 //! Tells whether we can call member `reallocate(pointer, size_type)` on an instance of Alloc
