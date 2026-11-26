@@ -22,7 +22,7 @@ class _moveView
 public:
 	using difference_type = iter_difference_t< iterator_t<View> >;
 
-	constexpr explicit _moveView(View && v)   : _base{std::move(v)} {}
+	constexpr explicit _moveView(View && v)   : _base(std::move(v)) {}
 
 	constexpr auto begin()   { return std::move_iterator{_base.begin()}; }
 
@@ -70,7 +70,7 @@ struct _moveFn
 
 	template< typename R >
 		OEL_RANGE_REQUIRES(std::ranges::viewable_range<R>)
-	constexpr auto operator()(R && range) const
+	OEL_STATIC_OP constexpr auto operator()(R && range) OEL_CONST_OP
 		{
 			return _moveView{all( static_cast<R &&>(range) )};
 		}

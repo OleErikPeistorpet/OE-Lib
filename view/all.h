@@ -6,21 +6,22 @@
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
 
 
+#if !OEL_STD_RANGES
 #include "counted.h"
-#include "owning.h"
 #include "subrange.h"
+#endif
+#include "owning.h"
 
 /** @file
 */
 
-namespace oel
+namespace oel::view
 {
-namespace _detail
+
+struct _allFn
 {
-	struct All
-	{
-		template< typename Range >
-		constexpr auto operator()(Range && r) const
+	template< typename Range >
+	OEL_STATIC_OP constexpr auto operator()(Range && r) OEL_CONST_OP
 		{
 			using UnCVR = std::remove_cv_t< std::remove_reference_t<Range> >;
 			if constexpr( enable_view<UnCVR> )
@@ -45,15 +46,8 @@ namespace _detail
 			{	return view::owning( static_cast<Range &&>(r) );
 			}
 		}
-	};
-}
-
-
-//! View types and view creation functions. The API tries to mimic views in standard `<ranges>`
-namespace view
-{
+};
 //! Very similar to std::views::all
-inline constexpr _detail::All all;
-}
+inline constexpr _allFn all;
 
-} // oel
+}

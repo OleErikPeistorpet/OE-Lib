@@ -24,7 +24,7 @@
 * optimizes better than a function (as pointer) or pointer to member.
 */
 #define OEL_MEMBER_FN(func)  \
-	[](auto && ob, auto &&... args)  \
+	[](auto && ob, auto &&... args) OEL_STATIC_OP  \
 	->	decltype( decltype(ob)(ob).func( decltype(args)(args)... ) )  \
 		{  return decltype(ob)(ob).func( decltype(args)(args)... ); }
 
@@ -34,7 +34,7 @@
 * This is almost the same as how std::views::elements reduces the risk of dangling references.
 */
 #define OEL_MEMBER_VAR(var)  \
-	[](auto && ob)  \
+	[](auto && ob) OEL_STATIC_OP  \
 		noexcept( oel::_memberVarNoexcept< decltype(ob), decltype(ob.var), decltype(( decltype(ob)(ob).var )) >() )  \
 	->	oel::_detail::MemVarT< decltype(ob), decltype(ob.var) >  \
 	{  \
@@ -56,12 +56,14 @@ constexpr bool _memberVarNoexcept()
 
 
 //! Passed val of integral or enumeration type, returns val cast to the corresponding signed integer type
-inline constexpr auto as_signed = [](auto val) noexcept
+inline constexpr auto as_signed =
+	[](auto val) OEL_STATIC_OP noexcept
 	{
 		return std::make_signed_t< decltype(val) >(val);
 	};
 //! Passed val of integral or enumeration type, returns val cast to the corresponding unsigned integer type
-inline constexpr auto as_unsigned = [](auto val) noexcept
+inline constexpr auto as_unsigned =
+	[](auto val) OEL_STATIC_OP noexcept
 	{
 		return std::make_unsigned_t< decltype(val) >(val);
 	};

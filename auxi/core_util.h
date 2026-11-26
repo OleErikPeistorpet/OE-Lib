@@ -55,6 +55,14 @@
 #endif
 
 
+#if __cpp_static_call_operator
+	#define OEL_STATIC_OP  static
+	#define OEL_CONST_OP
+#else
+	#define OEL_STATIC_OP
+	#define OEL_CONST_OP  const
+#endif
+
 #ifdef _MSC_VER
 	#if !_HAS_CXX20
 	#pragma warning(disable: 4848) // support for [[msvc::no_unique_address]] in C++17 and earlier is a vendor extension
