@@ -135,19 +135,6 @@ Iterator iter_uncounted(Iterator it)  { return it; }
 		}
 #endif
 
-//! Like std::ranges::borrowed_iterator_t, but strips away std::counted_iterator
-template< typename Range >
-using _uncountedBorrowedIteratorT =
-#if OEL_STD_RANGES
-	std::conditional_t<
-		std::is_lvalue_reference_v<Range> or std::ranges::enable_borrowed_range< std::remove_cvref_t<Range> >,
-#endif
-		decltype( iter_uncounted( oel::begin_(std::declval<Range &>()) ) )
-#if OEL_STD_RANGES
-		, std::ranges::dangling
-	>
-#endif
-	;
 
 
 //! Tells whether we can call member `reallocate(pointer, size_type)` on an instance of Alloc

@@ -7,7 +7,7 @@
 
 
 #include "dynarray.h"
-#include "util.h"  // as_unsigned, _uncountedBorrowedIteratorT
+#include "util.h"  // as_unsigned, iter_uncounted
 #include "auxi/range_algo_detail.h"
 #include "view/counted.h"
 
@@ -98,7 +98,15 @@ constexpr void erase_adjacent_dup(Container & c)   { _detail::Unique(c); }
 template< typename Range >
 struct copy_return
 {
-	_uncountedBorrowedIteratorT<Range> in;
+	using _borrowedIter =
+		#if OEL_STD_RANGES
+			std::ranges::borrowed_iterator_t<Range>;
+		#else
+			iterator_t<Range>;
+		#endif
+	using _uncountedBorrowedIter = decltype( iter_uncounted(std::declval<_borrowedIter>()) );
+
+	_uncountedBorrowedIter in;
 };
 
 //! Copies the elements in source into the range beginning at dest
@@ -137,4 +145,4 @@ auto copy_fit(SizedRange && source, RandomAccessRange && dest)
 			) };
 	}
 
-} // oel
+} // namespace oel
