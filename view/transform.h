@@ -21,12 +21,12 @@ struct _transformFn
 {
 	//! Right-hand side of operator |
 	template< typename Func >
-	constexpr auto operator()(Func f) const;
+	OEL_STATIC_OP constexpr auto operator()(Func f) OEL_CONST_OP;
 
 	template< typename ViewableRange, typename Func >
-	constexpr auto operator()(ViewableRange && r, Func f) const
+	OEL_STATIC_OP constexpr auto operator()(ViewableRange && r, Func f) OEL_CONST_OP
 		{
-			return (*this)(std::move(f))( static_cast<ViewableRange &&>(r) );
+			return _transformFn{}(std::move(f))( static_cast<ViewableRange &&>(r) );
 		}
 };
 //! Similar to std::views::transform, same call signature
@@ -127,7 +127,7 @@ namespace _detail
 }
 
 template< typename Func >
-constexpr auto view::_transformFn::operator()(Func f) const
+constexpr auto view::_transformFn::operator()(Func f) OEL_CONST_OP
 {
 	return _detail::TransformPartial<Func>{
 		#if OEL_HAS_STD_ADAPTOR_CLOSURE

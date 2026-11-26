@@ -71,6 +71,14 @@
 	#define OEL_ALWAYS_INLINE [[gnu::always_inline]]
 #endif
 
+#if __cpp_static_call_operator
+	#define OEL_STATIC_OP  static
+	#define OEL_CONST_OP
+#else
+	#define OEL_STATIC_OP
+	#define OEL_CONST_OP  const
+#endif
+
 
 #if defined _CPPUNWIND || defined __EXCEPTIONS
 	#define OEL_HAS_EXCEPTIONS        1
