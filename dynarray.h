@@ -449,14 +449,17 @@ private:
 			_detail::MemcpyCheck(src, count, _m.data);
 		}
 		else
-		{	auto cpy = [](InputIter src_, T *__restrict dest, T * dLast) OEL_STATIC_OP
+		{	struct Cpy
 			{
-				while( dest != dLast )
+				static auto call(InputIter src_, T *__restrict dest, T * dLast)
 				{
-					*dest = *src_;
-					++dest; ++src_;
+					while( dest != dLast )
+					{
+						*dest = *src_;
+						++dest; ++src_;
+					}
+					return src_;
 				}
-				return src_;
 			};
 
 			T * newEnd;
@@ -472,12 +475,12 @@ private:
 			{	newEnd = _m.data + count;
 				if( newEnd <= _m.end )
 				{	// enough elements, assign new and destroy rest
-					cpy(std::move(src), _m.data, newEnd);
+					Cpy::call(std::move(src), _m.data, newEnd);
 					erase_to_end(_detail::MakeDynarrIter(_m, newEnd));
 					return;
 				}
 				else // upsizing, assign to old elements as far as we can
-				{	src = cpy(std::move(src), _m.data, _m.end);
+				{	src = Cpy::call(std::move(src), _m.data, _m.end);
 				}
 			}
 			do	// each iteration updates _m.end for exception safety
