@@ -10,15 +10,13 @@
 
 
 #ifndef OEL_MEM_BOUND_DEBUG_LVL
-//! Set to non-zero to enable precondition checks (iterators, indexing and more)
+//! Set to non-zero to enable precondition checks (indexing and more)
 /**
-* Be careful with compilers other than MSVC; should only be enabled in combination with
-* `-O0` or `-fno-strict-aliasing`. Also note that different settings are not binary compatible.
-* (All non-zero levels are the same for now) */
-	#ifdef _DEBUG
-	#define OEL_MEM_BOUND_DEBUG_LVL  2
-	#else
+* (All non-zero levels are the same for now)  */
+	#ifdef NDEBUG
 	#define OEL_MEM_BOUND_DEBUG_LVL  0
+	#else
+	#define OEL_MEM_BOUND_DEBUG_LVL  2
 	#endif
 #endif
 
@@ -57,27 +55,14 @@ namespace oel
 template< typename T = unsigned char >
 class allocator;
 
-#if OEL_MEM_BOUND_DEBUG_LVL
-inline namespace debug
-	#ifdef __GNUC__
-		__attribute__((abi_tag))
-	#endif
-{
-#endif
-
 template< typename T, typename Alloc = allocator<> >
 class dynarray;
-
 
 template
 <	template< typename > typename ElemStruct,
 	typename Alloc = allocator<>
 >
 class struct_of_growarr;
-
-#if OEL_MEM_BOUND_DEBUG_LVL
-}
-#endif
 
 
 
@@ -123,4 +108,4 @@ struct bool_constant
 using false_type = bool_constant<false>;
 using true_type  = bool_constant<true>;
 
-} // namespace oel
+} // oel

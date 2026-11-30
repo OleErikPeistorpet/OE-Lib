@@ -44,13 +44,6 @@ namespace oel::_detail
 	{
 		if constexpr( can_memmove_with<RandomAccessIter, InputIter> )
 		{
-		#if OEL_MEM_BOUND_DEBUG_LVL
-			if( n != 0 )
-			{	// Dereference to detect out of range errors if the iterator has internal check
-				(void) *dest;
-				(void) *(dest + (n - 1));
-			}
-		#endif
 			_detail::MemcpyCheck(src, n, to_pointer_contiguous(dest));
 			return src + n;
 		}
