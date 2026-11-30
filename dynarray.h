@@ -8,7 +8,7 @@
 
 #include "allocator.h"
 #include "auxi/contiguous_iterator_to_ptr.h"
-#include "auxi/dynarray_iterator.h"
+#include "auxi/dynarray_detail.h"
 #include "auxi/impl_algo.h"
 #include "optimize_ext/default.h"
 #include "view/move.h"
@@ -42,11 +42,6 @@ template< typename T, typename Alloc >
 is_trivially_relocatable<Alloc> specify_trivial_relocate(dynarray<T, Alloc>);
 
 
-#if OEL_MEM_BOUND_DEBUG_LVL
-inline namespace debug
-{
-#endif
-
 //! Resizable array, dynamically allocated. Very similar to std::vector, but faster in some cases.
 /**
 * In general, only that which differs from std::vector is documented.
@@ -73,14 +68,9 @@ public:
 	using allocator_type  = typename _alloTrait::allocator_type;
 	using difference_type = ptrdiff_t;
 	using size_type       = size_t;
+	using iterator        = T *;
+	using const_iterator  = const T *;
 
-#if OEL_MEM_BOUND_DEBUG_LVL
-	using iterator       = debug::dynarray_iterator<T *>;
-	using const_iterator = debug::dynarray_iterator<const T *>;
-#else
-	using iterator       = T *;
-	using const_iterator = const T *;
-#endif
 
 	constexpr dynarray() noexcept(noexcept( Alloc{} ))  : dynarray(Alloc{}) {}
 	constexpr explicit dynarray(Alloc a) noexcept       : _m(a) {}
@@ -164,7 +154,6 @@ public:
 			OEL_ASSERT(_m.data < _m.end); // not empty
 			--_m.end;
 			_m.end-> ~T();
-			(void) _debugSizeUpdater{_m};
 		}
 
 	//! Erase the element at pos without maintaining order of elements after pos
@@ -195,21 +184,17 @@ public:
 
 	size_type capacity() const noexcept        { return static_cast<size_t>(_m.reservEnd - _m.data); }
 
-	constexpr size_type max_size() const noexcept   { return _alloTrait::max_size(_m.allo) - _allocateWrap::sizeForHeader; }
-
-	//! How much smaller capacity is than the number passed to allocator_type::allocate
-	static constexpr size_type allocate_size_overhead() noexcept   { return _allocateWrap::sizeForHeader; }
+	constexpr size_type max_size() const noexcept   { return _alloTrait::max_size(_m.allo); }
 
 	allocator_type get_allocator() const noexcept   { return _m.allo; }
 
-	iterator       begin() noexcept          { return _detail::MakeDynarrIter           (_m, _m.data); }
-	const_iterator begin() const noexcept    { return _detail::MakeDynarrIter<const T *>(_m, _m.data); }
-	const_iterator cbegin() const noexcept   { return begin(); }
+	iterator       begin() noexcept         { return _m.data; }
+	const_iterator begin() const noexcept   { return _m.data; }
+	const_iterator cbegin() const noexcept  { return _m.data; }
 
-	iterator       end() noexcept          { return _detail::MakeDynarrIter           (_m, _m.end); }
-	const_iterator end() const noexcept    { return _detail::MakeDynarrIter<const T *>(_m, _m.end); }
-	OEL_ALWAYS_INLINE
-	const_iterator cend() const noexcept   { return end(); }
+	iterator       end() noexcept          { return _m.end; }
+	const_iterator end() const noexcept    { return _m.end; }
+	const_iterator cend() const noexcept   { return _m.end; }
 
 	auto      rbegin() noexcept         { return std::reverse_iterator{end()}; }
 	auto      rbegin() const noexcept   { return std::reverse_iterator{end()}; }
@@ -225,10 +210,8 @@ public:
 	T &       front() noexcept        { return (*this)[0]; }
 	const T & front() const noexcept  { return (*this)[0]; }
 
-	OEL_ALWAYS_INLINE
-	T &       back() noexcept         { return end()[-1]; }
-	OEL_ALWAYS_INLINE
-	const T & back() const noexcept   { return end()[-1]; }
+	T &       back() noexcept         { OEL_ASSERT(!empty());  return _m.end[-1]; }
+	const T & back() const noexcept   { OEL_ASSERT(!empty());  return _m.end[-1]; }
 
 	T &       operator[](size_type index) noexcept        { OEL_ASSERT(index < size());  return _m.data[index]; }
 	const T & operator[](size_type index) const noexcept  { OEL_ASSERT(index < size());  return _m.data[index]; }
@@ -251,8 +234,6 @@ public:
 
 
 private:
-	using _allocateWrap = _detail::DebugAllocateWrapper<allocator_type, T *>;
-
 	struct _dataOwner
 	{
 		T * data{};
@@ -297,27 +278,24 @@ private:
 		}
 
 		void destroyAndDealloc()
-			noexcept(noexcept( _allocateWrap::dealloc(allo, data, size_t{}) ))
+			noexcept(noexcept( allo.deallocate(data, size_t{}) ))
 		{
 			if( data )
 			{
 				_detail::Destroy(data, end);
 
 				auto cap = static_cast<size_t>(reservEnd - data);
-				_allocateWrap::dealloc(allo, data, cap);
+				allo.deallocate(data, cap);
 			}
 		}
 	}
 	_m; // exception safety helper, the only non-static data member
 
-	using _debugSizeUpdater = _detail::DebugSizeInHeaderUpdater<_dataOwner>;
-
 	void _resetData(T *const newData, size_type const newCap)
 	{
 		if( _m.data )
-			_allocateWrap::dealloc(_m.allo, _m.data, capacity());
+			_m.allo.deallocate(_m.data, capacity());
 
-		// Beware, sets _m.data with no _debugSizeUpdater
 		_m.data      = newData;
 		_m.reservEnd = newData + newCap;
 	}
@@ -366,7 +344,7 @@ private:
 	T * _allocateChecked(size_type const n)
 	{
 		if( n <= max_size() )
-			return _allocateWrap::allocate(_m.allo, n);
+			return _m.allo.allocate(n);
 		else
 			_detail::LengthError::raise();
 	}
@@ -376,17 +354,16 @@ private:
 	{
 		if constexpr( oel::allocator_can_realloc<allocator_type>() )
 		{
-			auto const p = _allocateWrap::realloc(_m.allo, _m.data, newCap);
+			auto const p = _m.allo.reallocate(_m.data, newCap);
 			_m.data = p;
 			_m.end = p + oldSize;
 			_m.reservEnd = p + newCap;
 		}
 		else
-		{	auto const newData = _allocateWrap::allocate(_m.allo, newCap);
+		{	auto const newData = _m.allo.allocate(newCap);
 			_m.end = _detail::Relocate(_m.data, oldSize, newData);
 			_resetData(newData, newCap);
 		}
-		(void) _debugSizeUpdater{_m};
 	}
 
 	void _growByOne()
@@ -408,7 +385,6 @@ private:
 		else
 			_detail::Destroy(newEnd, _m.end);
 
-		_debugSizeUpdater guard{_m};
 		_m.end = newEnd;
 	}
 
@@ -417,8 +393,6 @@ private:
 	template< typename InputIter >
 	void _doAssign(InputIter src, size_type const count)
 	{
-		_debugSizeUpdater guard{_m};
-
 		if constexpr( can_memmove_with<T *, InputIter> )
 		{
 			if( capacity() < count )
@@ -461,7 +435,7 @@ private:
 				if( newEnd <= _m.end )
 				{	// enough elements, assign new and destroy rest
 					Cpy::call(std::move(src), _m.data, newEnd);
-					erase_to_end(_detail::MakeDynarrIter(_m, newEnd));
+					erase_to_end(newEnd);
 					return;
 				}
 				else // upsizing, assign to old elements as far as we can
@@ -482,7 +456,6 @@ private:
 		if( _spareCapacity() < count )
 			_growBy(count);
 
-		_debugSizeUpdater guard{_m};
 		if constexpr( can_memmove_with<T *, InputIter> )
 		{
 			_detail::MemcpyCheck(src, count, _m.end);
@@ -501,7 +474,7 @@ private:
 
 	T * _insertReallocImpl(size_type const newCap, T *const pos, size_type const count)
 	{
-		auto const newData = _allocateWrap::allocate(_m.allo, newCap);
+		auto const newData = _m.allo.allocate(newCap);
 		// Exception free from here
 		auto const nBefore = pos - _m.data;
 		auto const nAfter  = _m.end - pos;
@@ -542,35 +515,29 @@ template< typename... Args >
 typename dynarray<T, Alloc>::iterator
 	dynarray<T, Alloc>::emplace(const_iterator pos, Args &&... args) &
 {
-#define OEL_DYNARR_INSERT_STEP1  \
-	static_assert( is_trivially_relocatable<T>::value,  \
-		"insert, emplace require trivially relocatable T, see declaration of is_trivially_relocatable" );  \
-	\
-	_debugSizeUpdater guard{_m};  \
-	\
-	auto pPos = const_cast<T *>(to_pointer_contiguous(pos));  \
-	OEL_ASSERT(_m.data <= pPos and pPos <= _m.end);
+	static_assert( is_trivially_relocatable<T>::value,
+		"emplace, insert require trivially relocatable T, see declaration of is_trivially_relocatable" );
+	OEL_ASSERT(_m.data <= pos and pos <= _m.end);
 
-	OEL_DYNARR_INSERT_STEP1
-
+	auto mutP = const_cast<T *>(pos);
 	// Temporary in case constructor throws or args refer to an element of this dynarray
 	alignas(T) unsigned char tmp[sizeof(T)];
 	_alloTrait::construct( _m.allo, reinterpret_cast<T *>(&tmp), static_cast<Args &&>(args)... );
 	if( _m.end < _m.reservEnd )
 	{	// Relocate [pos, end) to [pos + 1, end + 1)
-		size_t const bytesAfterPos{sizeof(T) * (_m.end - pPos)};
+		size_t const bytesAfterPos{sizeof(T) * (_m.end - pos)};
 		std::memmove(
-			static_cast<void *>(pPos + 1),
-			static_cast<const void *>(pPos),
+			static_cast<void *>(mutP + 1),
+			static_cast<const void *>(pos),
 			bytesAfterPos );
 		++_m.end;
 	}
 	else
-	{	pPos = _emplaceRealloc( pPos, reinterpret_cast<T *>(&tmp) );
+	{	mutP = _emplaceRealloc( mutP, reinterpret_cast<T *>(&tmp) );
 	}
-	std::memcpy( static_cast<void *>(pPos), &tmp, sizeof(T) ); // relocate the new element to pos
+	std::memcpy( static_cast<void *>(mutP), &tmp, sizeof(T) ); // relocate the new element to pos
 
-	return _detail::MakeDynarrIter(_m, pPos);
+	return mutP;
 }
 
 template< typename T, typename Alloc >
@@ -579,32 +546,34 @@ template< typename R >
 typename dynarray<T, Alloc>::iterator
 	dynarray<T, Alloc>::insert_range(const_iterator pos, R && source) &
 {
-	OEL_DYNARR_INSERT_STEP1
-#undef OEL_DYNARR_INSERT_STEP1
+	static_assert( is_trivially_relocatable<T>::value,
+		"insert_range requires trivially relocatable T, see declaration of is_trivially_relocatable" );
+	OEL_ASSERT(_m.data <= pos and pos <= _m.end);
 
 	auto       first = iter_uncounted(ranges::begin(source));
 	auto const count = as_unsigned(ranges::distance(source));
 
-	size_t const bytesAfterPos{sizeof(T) * (_m.end - pPos)};
+	auto mutP = const_cast<T *>(pos);
+	size_t const bytesAfterPos{sizeof(T) * (_m.end - pos)};
 	T * dLast;
 	if( _spareCapacity() >= count )
 	{
-		dLast = pPos + count;
+		dLast = mutP + count;
 		// Relocate elements to make space, leaving [pos, pos + count) uninitialized (conceptually)
-		std::memmove(static_cast<void *>(dLast), static_cast<const void *>(pPos), bytesAfterPos);
+		std::memmove(static_cast<void *>(dLast), static_cast<const void *>(pos), bytesAfterPos);
 		_m.end += count;
 	}
 	else
-	{	pPos  = _insRangeRealloc(pPos, count);
-		dLast = pPos + count;
+	{	mutP  = _insRangeRealloc(mutP, count);
+		dLast = mutP + count;
 	}
 	// Construct new
 	if constexpr( can_memmove_with< T *, decltype(first) > )
 	{
-		_detail::MemcpyCheck(first, count, pPos);
+		_detail::MemcpyCheck(first, count, mutP);
 	}
 	else
-	{	T *__restrict dest = pPos;
+	{	T *__restrict dest = mutP;
 		OEL_TRY_
 		{
 			while( dest != dLast )
@@ -620,7 +589,7 @@ typename dynarray<T, Alloc>::iterator
 			OEL_RETHROW;
 		}
 	}
-	return _detail::MakeDynarrIter(_m, pPos);
+	return mutP;
 }
 
 
@@ -642,8 +611,6 @@ inline T & dynarray<T, Alloc>::emplace_back(Args &&... args) &
 		_growByOne();
 
 	_alloTrait::construct( _m.allo, _m.end, static_cast<Args &&>(args)... );
-
-	_debugSizeUpdater guard{_m};
 
 	return *(_m.end++);
 }
@@ -689,7 +656,6 @@ dynarray<T, Alloc>::dynarray(size_type n, for_overwrite_t, Alloc a)
 	_detail::DefaultConstruct::call(_m.data, _m.reservEnd, _m.allo);
 
 	_m.end = _m.reservEnd;
-	(void) _debugSizeUpdater{_m};
 }
 
 template< typename T, typename Alloc >
@@ -700,7 +666,6 @@ dynarray<T, Alloc>::dynarray(size_type n, Alloc a)
 	_detail::ValueConstruct::call(_m.data, _m.reservEnd, _m.allo);
 
 	_m.end = _m.reservEnd;
-	(void) _debugSizeUpdater{_m};
 }
 
 template< typename T, typename Alloc >
@@ -768,31 +733,29 @@ void dynarray<T, Alloc>::shrink_to_fit()
 template< typename T, typename Alloc >
 void dynarray<T, Alloc>::erase_to_end(const_iterator first) noexcept
 {
-	auto const newEnd = const_cast<T *>(to_pointer_contiguous(first));
-	OEL_ASSERT(_m.data <= newEnd and newEnd <= _m.end);
+	OEL_ASSERT(_m.data <= first and first <= _m.end);
 
+	auto const newEnd = const_cast<T *>(first);
 	_detail::Destroy(newEnd, _m.end);
 	_m.end = newEnd;
-
-	(void) _debugSizeUpdater{_m};
 }
 
 template< typename T, typename Alloc >
 inline void dynarray<T, Alloc>::unordered_erase(iterator pos)
 {
+	OEL_ASSERT(_m.data <= pos and pos < _m.end);
+
 	if constexpr( is_trivially_relocatable<T>::value )
 	{
-		T & elem = *pos;
-		elem.~T();
-
+		pos-> ~T();
 		--_m.end;
-		_debugSizeUpdater guard{_m};
+
 #if defined __GNUC__ && !defined __clang__
 	#pragma GCC diagnostic push
 	#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #endif
-		auto & r = reinterpret_cast< _detail::RelocateWrap<T> & >(elem);
-		r        = reinterpret_cast< _detail::RelocateWrap<T> & >(*_m.end); // relocate last element to pos
+		auto mem = reinterpret_cast< _detail::RelocateWrap<T> * >(pos);
+		*mem    = *reinterpret_cast< _detail::RelocateWrap<T> * >(_m.end); // relocate last element to pos
 #if defined __GNUC__ && !defined __clang__
 	#pragma GCC diagnostic pop
 #endif
@@ -807,54 +770,50 @@ template< typename T, typename Alloc >
 typename dynarray<T, Alloc>::iterator
 	dynarray<T, Alloc>::erase(const_iterator pos) &
 {
-	_debugSizeUpdater guard{_m};
+	OEL_ASSERT(_m.data <= pos and pos < _m.end);
 
-	auto const ptr = const_cast<T *>(to_pointer_contiguous(pos));
-	OEL_ASSERT(_m.data <= ptr and ptr < _m.end);
+	auto const mutP = const_cast<T *>(pos);
 	if constexpr( is_trivially_relocatable<T>::value )
 	{
-		ptr-> ~T();
-		auto const next = ptr + 1;
+		mutP-> ~T();
+		auto const next = pos + 1;
 		std::memmove( // relocate [pos + 1, end) to [pos, end - 1)
-			static_cast<void *>(ptr),
+			static_cast<void *>(mutP),
 			static_cast<const void *>(next),
 			sizeof(T) * (_m.end - next) );
 		--_m.end;
 	}
 	else
-	{	_m.end = std::move(ptr + 1, _m.end, ptr);
+	{	_m.end = std::move(mutP + 1, _m.end, mutP);
 		_m.end-> ~T();
 	}
-	return _detail::MakeDynarrIter(_m, ptr);
+	return mutP;
 }
 
 template< typename T, typename Alloc >
 typename dynarray<T, Alloc>::iterator
 	dynarray<T, Alloc>::erase(const_iterator first, const_iterator last) &
 {
-	_debugSizeUpdater guard{_m};
+	OEL_ASSERT(_m.data <= first and first <= last and last <= _m.end);
 
-	auto const pFirst = const_cast<T *>(to_pointer_contiguous(first));
-	const T *const pLast = to_pointer_contiguous(last);
-	OEL_ASSERT(_m.data <= pFirst and pFirst <= pLast and pLast <= _m.end);
-
+	auto const mutF = const_cast<T *>(first);
 	if constexpr( is_trivially_relocatable<T>::value )
 	{
-		_detail::Destroy(pFirst, pLast);
-		auto const nAfter = _m.end - pLast;
+		_detail::Destroy(mutF, last);
+		auto const nAfter = _m.end - last;
 		std::memmove( // relocate [last, end) to [first, first + nAfter)
-			static_cast<void *>(pFirst),
-			static_cast<const void *>(pLast),
+			static_cast<void *>(mutF),
+			static_cast<const void *>(last),
 			sizeof(T) * nAfter );
-		_m.end = pFirst + nAfter;
+		_m.end = mutF + nAfter;
 	}
-	else if( pFirst < pLast ) // must avoid self-move-assigning the elements
+	else if( first < last ) // must avoid self-move-assigning the elements
 	{
-		auto const dest = std::move(const_cast<T *>(pLast), _m.end, pFirst);
+		auto const dest = std::move(const_cast<T *>(last), _m.end, mutF);
 		_detail::Destroy(dest, _m.end);
 		_m.end = dest;
 	}
-	return _detail::MakeDynarrIter(_m, pFirst);
+	return mutF;
 }
 
 
@@ -867,8 +826,4 @@ dynarray(from_range_t, InputRange &&, Alloc = {})
 	explicit dynarray(const dynarray<T, A> &) -> dynarray<T, A>;
 #endif
 
-#if OEL_MEM_BOUND_DEBUG_LVL
-} // namespace debug
-#endif
-
-} // oel
+} // namespace oel

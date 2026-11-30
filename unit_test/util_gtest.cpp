@@ -181,10 +181,4 @@ TEST(utilTest, toPointerContiguous)
 	using CP = decltype( to_pointer_contiguous(a.cbegin()) );
 	static_assert(std::is_same<P, int *>::value);
 	static_assert(std::is_same<CP, const int *>::value);
-
-	auto addr = &a[1];
-	dynarray_iterator<const int *> it{addr, nullptr, 0};
-	auto result = std::to_address(it);
-	static_assert(std::is_same_v< const int *, decltype(result) >);
-	EXPECT_EQ(addr, result);
 }

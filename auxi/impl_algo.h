@@ -40,15 +40,10 @@ namespace oel::_detail
 	void MemcpyCheck(ContiguousIter const src, size_t const nElems, void *const dest)
 	{	// memcpy(nullptr, nullptr, 0) is UB. Unfortunately, checking can have significant performance hit,
 		// probably due to functions no longer being inlined. GCC known to need the check in some cases
-	#if OEL_CHECK_NULL_MEMCPY || OEL_MEM_BOUND_DEBUG_LVL
+	#if OEL_CHECK_NULL_MEMCPY
 		if( nElems != 0 )
 	#endif
-		{	// Dereference to detect out of range errors if the iterator has internal check
-		#if OEL_MEM_BOUND_DEBUG_LVL
-			(void) *src;
-			(void) *(src + (nElems - 1));
-		#endif
-			std::memcpy(dest, to_pointer_contiguous(src), sizeof(*src) * nElems);
+		{	std::memcpy(dest, to_pointer_contiguous(src), sizeof(*src) * nElems);
 		}
 	}
 
