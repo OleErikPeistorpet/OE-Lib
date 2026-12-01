@@ -14,7 +14,7 @@ namespace oel::_detail
 	template< typename T >
 	constexpr bool ShouldPassByValue()
 	{	// Note: arrays aren't copy/move constructible
-	#if defined _MSC_VER and (_M_IX86 or _M_X64)
+	#if defined _MSC_VER && (_M_IX86 || _M_X64)
 		if constexpr( !std::is_trivially_copy_constructible_v<T> )
 			return false;
 		else

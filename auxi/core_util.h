@@ -25,7 +25,7 @@
 #else
 	#define OEL_REQUIRES(...) requires(__VA_ARGS__)
 
-	#if !defined _LIBCPP_VERSION or _LIBCPP_VERSION >= 15000
+	#if !defined _LIBCPP_VERSION || _LIBCPP_VERSION >= 15000
 	#define OEL_HAS_STD_MOVE_SENTINEL  1
 	#endif
 #endif
@@ -44,7 +44,7 @@
 #endif
 
 
-#if defined _CPPUNWIND or defined __EXCEPTIONS
+#if defined _CPPUNWIND || defined __EXCEPTIONS
 	#define OEL_HAS_EXCEPTIONS        1
 	#define OEL_THROW(exception, msg) throw exception
 	#define OEL_RETHROW               throw

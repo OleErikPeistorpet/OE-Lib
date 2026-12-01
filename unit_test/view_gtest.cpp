@@ -14,7 +14,7 @@
 namespace view = oel::view;
 
 #if OEL_STD_RANGES
-	#if defined __clang__ and __clang_major__ < 16
+	#if defined __clang__ && __clang_major__ < 16
 	#define STD_VIEW_REQUIRES_DEFAULT_CONSTRUCT  1
 	#else
 	#define STD_VIEW_REQUIRES_DEFAULT_CONSTRUCT  0

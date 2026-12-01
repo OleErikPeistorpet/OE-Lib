@@ -23,7 +23,7 @@ class MemoryLeakDetector;
 
 extern MemoryLeakDetector * leakDetector;
 
-#if __cpp_lib_ranges < 202100 or (__GLIBCXX__ and __GNUC__ < 12)
+#if __cpp_lib_ranges < 202100 || (__GLIBCXX__ && __GNUC__ < 12)
 #define NO_VIEWS_ISTREAM  1
 #endif
 

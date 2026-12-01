@@ -102,7 +102,7 @@ struct for_overwrite_t
 };
 inline constexpr for_overwrite_t for_overwrite; //!< An instance of for_overwrite_t for convenience
 
-#if OEL_STD_RANGES and __cpp_lib_containers_ranges >= 202202
+#if OEL_STD_RANGES && __cpp_lib_containers_ranges >= 202202
 	using std::from_range_t;
 	using std::from_range;
 #else

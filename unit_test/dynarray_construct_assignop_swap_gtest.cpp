@@ -67,7 +67,7 @@ TEST_F(dynarrayConstructTest, constructEmpty)
 	ASSERT_EQ(0, g_allocCount.nDeallocations);
 }
 
-#if defined _CPPUNWIND or defined __EXCEPTIONS
+#if OEL_HAS_EXCEPTIONS
 TEST_F(dynarrayConstructTest, greaterThanMax)
 {
 	struct Size2

@@ -26,14 +26,14 @@ namespace oel::_detail
 	}
 
 
-#if !defined _MSC_VER or _MSC_VER >= 2000
+#if !defined _MSC_VER || _MSC_VER >= 2000
 	#define OEL_CHECK_NULL_MEMCPY  1
 #endif
 	template< typename ContiguousIter >
 	void MemcpyCheck(ContiguousIter const src, size_t const nElems, void *const dest)
 	{	// memcpy(nullptr, nullptr, 0) is UB. Unfortunately, checking can have significant performance hit,
 		// probably due to functions no longer being inlined. GCC known to need the check in some cases
-	#if OEL_CHECK_NULL_MEMCPY or OEL_MEM_BOUND_DEBUG_LVL
+	#if OEL_CHECK_NULL_MEMCPY || OEL_MEM_BOUND_DEBUG_LVL
 		if( nElems != 0 )
 	#endif
 		{	// Dereference to detect out of range errors if the iterator has internal check

@@ -167,22 +167,22 @@ void testAppend()
 {
 	Container c;
 
-	oel::append( c, view::owning(oel::dynarray{7, 8}) );
+	oel::append( c, view::owning(oel::dynarray<wchar_t>{'7', '8'}) );
 	EXPECT_EQ(2U, c.size());
 
-	std::array<int, 1> const a{9};
+	std::array<wchar_t, 1> const a{'9'};
 	oel::append(c, a);
 
 	EXPECT_EQ(3U, c.size());
-	EXPECT_EQ(7, c.front());
-	EXPECT_EQ(9, c.back());
+	EXPECT_EQ('7', c.front());
+	EXPECT_EQ('9', c.back());
 }
 
 TEST(rangeTest, append)
 {
 #if __cpp_lib_containers_ranges
-	testAppend< std::list<int> >();
+	testAppend< std::list<wchar_t> >();
 #endif
-	testAppend< std::basic_string<int> >();
-	testAppend< oel::dynarray<int> >();
+	testAppend< std::basic_string<wchar_t> >();
+	testAppend< oel::dynarray<wchar_t> >();
 }

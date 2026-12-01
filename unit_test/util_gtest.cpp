@@ -29,8 +29,9 @@ namespace
 	static_assert(oel::is_trivially_relocatable< std::variant< std::unique_ptr<double>, int > >::value);
 	static_assert( !oel::is_trivially_relocatable< std::variant<NonTrivialDestruct> >::value );
 
-#if defined(_CPPLIB_VER) or defined(_LIBCPP_VERSION)
-	static_assert(oel::is_trivially_relocatable< std::string >::value);
+#if (defined _CPPLIB_VER || defined _LIBCPP_VERSION)  \
+	&& !defined(OEL_NO_STRING)
+	static_assert(oel::is_trivially_relocatable<std::string>::value);
 #endif
 #if OEL_HAS_BOOST
 	static_assert(oel::is_trivially_relocatable< boost::circular_buffer< int, oel::allocator<int> > >::value);
