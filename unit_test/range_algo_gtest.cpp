@@ -53,7 +53,8 @@ TEST(rangeTest, eraseIf)
 	auto isEven = [](int i) { return i % 2 == 0; };
 	erase_if(li, isEven);
 
-	erase_if(test, isEven);
+	auto n = erase_if(test, isEven);
+	EXPECT_EQ(3U, n);
 	EXPECT_TRUE( std::ranges::equal(li, test) );
 }
 

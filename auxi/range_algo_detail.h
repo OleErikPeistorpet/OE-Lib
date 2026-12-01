@@ -22,13 +22,19 @@ namespace oel::_detail
 			c.erase(f, c.end());
 	}
 
-	template< typename Container >
-	constexpr auto Unique(Container & c)
+	template< typename Container, typename Comp >
+	constexpr auto Unique(Container & c, Comp cmp)
 	{
-		if constexpr( requires{ c.unique(); } )
-			return c.unique();
+		if constexpr(
+			requires{ c.unique(std::move(cmp)); } )
+		{	return    c.unique(std::move(cmp));
+		}
 		else
-			_detail::EraseEnd( c, std::unique(c.begin(), c.end()) );
+		{	_detail::EraseEnd
+			(	c,
+				std::unique( c.begin(), c.end(), std::move(cmp) )
+			);
+		}
 	}
 
 
