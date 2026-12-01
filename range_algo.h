@@ -11,6 +11,8 @@
 #include "auxi/range_algo_detail.h"
 #include "view/counted.h"
 
+#include <functional> // for equal_to
+
 
 /** @file
 * @brief Efficient range-based erase, copy functions and concat_to_dynarray
@@ -79,19 +81,21 @@ constexpr void unordered_erase(RandomAccessContainer & c, Integer index)
 	}
 }
 
-//! Same as `std::erase_if` for dynarray, but returns void
+//! Same as `std::erase_if` for dynarray
 template< typename Container, typename UnaryPredicate >
-constexpr void erase_if(Container & c, UnaryPredicate p)
+constexpr size_t erase_if(Container & c, UnaryPredicate p)
 	{
+		auto const nOld = c.size();
 		c.erase_to_end(std::remove_if( c.begin(), c.end(), std::move(p) ));
+		return nOld - c.size();
 	}
 
 //! Erase consecutive duplicate elements in container
 /**
 * Calls Container::unique if available (with fallback std::unique).
 * To erase duplicates anywhere, sort container contents first. (Or just use something like std::set)  */
-template< typename Container >
-constexpr void erase_adjacent_dup(Container & c)   { _detail::Unique(c); }
+template< typename Container, typename Comp = std::ranges::equal_to >
+constexpr void erase_adjacent_dup(Container & c, Comp cmp = {})   { _detail::Unique(c, std::move(cmp)); }
 
 
 
