@@ -23,10 +23,11 @@ class MemoryLeakDetector;
 
 extern MemoryLeakDetector * leakDetector;
 
+#if __cpp_lib_ranges < 202100 or (__GLIBCXX__ and __GNUC__ < 12)
+#define NO_VIEWS_ISTREAM  1
+#endif
 
-#if (defined _MSC_VER and __cpp_lib_ranges >= 201911) or  \
-	(!defined __GNUC__ and __cpp_lib_ranges > 202000) or  \
-	(__GNUC__ >= 12 and __cpp_lib_ranges)
+#if __cpp_lib_ranges >= 201911
 
 #include <ranges>
 
@@ -38,8 +39,6 @@ inline auto ToMutableBeginSizeView(const int(& arr)[1])
 }
 
 #else
-
-#define NO_VIEWS_ISTREAM  1
 
 struct MutableBeginSizeView
 {
