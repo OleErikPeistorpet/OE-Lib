@@ -267,7 +267,7 @@ TEST_F(dynarrayTest, assignTrivialReloc)
 }
 
 // std::stringstream did not work using libstdc++ with -fno-exceptions
-//#if !defined __GLIBCXX__ or OEL_HAS_EXCEPTIONS
+//#if !defined __GLIBCXX__ || OEL_HAS_EXCEPTIONS
 TEST_F(dynarrayTest, assignNonForwardRange)
 {
 	dynarrayTrackingAlloc<std::string> das;
@@ -375,7 +375,7 @@ TEST_F(dynarrayTest, appendSizeOverflow)
 }
 #endif
 
-//#if !defined __GLIBCXX__ or OEL_HAS_EXCEPTIONS
+//#if !defined __GLIBCXX__ || OEL_HAS_EXCEPTIONS
 TEST_F(dynarrayTest, appendNonForwardRange)
 {
 	dynarrayTrackingAlloc<int> dest;
@@ -641,7 +641,7 @@ TEST_F(dynarrayTest, resize)
 	d.resize(S1);
 	ASSERT_EQ(S1, d.size());
 
-#if OEL_HAS_EXCEPTIONS and !OEL_NEW_HANDLER
+#if OEL_HAS_EXCEPTIONS && !OEL_NEW_HANDLER
 	EXPECT_THROW(d.resize_for_overwrite(d.max_size()), std::bad_alloc);
 	EXPECT_EQ(S1, d.size());
 #endif

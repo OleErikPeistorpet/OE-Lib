@@ -36,7 +36,8 @@ namespace
 		>::value );
 	static_assert( !oel::is_trivially_relocatable< std::variant<NonTrivialDestruct> >::value );
 
-#if defined(_CPPLIB_VER) or defined(_LIBCPP_VERSION)
+#if (defined _CPPLIB_VER || defined _LIBCPP_VERSION)  \
+	&& !defined(OEL_NO_STRING)
 	static_assert(oel::is_trivially_relocatable<std::string>::value);
 #endif
 #if OEL_HAS_BOOST
@@ -168,7 +169,7 @@ TEST(utilTest, toPointerContiguous)
 	auto addr = &a[1];
 	dynarray_iterator<const int *> it{addr, nullptr, 0};
 	auto result = std::to_address(it);
-	static_assert(std::is_same<const int *, decltype(result)>());
+	static_assert(std::is_same_v< const int *, decltype(result) >);
 	EXPECT_EQ(addr, result);
 #endif
 }

@@ -630,7 +630,7 @@ typename dynarray<T, Alloc>::iterator
 
 
 template< typename T, typename Alloc >
-#if defined _MSC_VER and _MSC_VER < 1930
+#if defined _MSC_VER && _MSC_VER < 1930
 	__declspec(noinline) // to get the compiler to inline calling function
 #endif
 void dynarray<T, Alloc>::_growBy(size_type const count)
@@ -800,13 +800,13 @@ inline void dynarray<T, Alloc>::unordered_erase(iterator pos)
 
 		--_m.end;
 		_debugSizeUpdater guard{_m};
-#if defined __GNUC__ and !defined __clang__
+#if defined __GNUC__ && !defined __clang__
 	#pragma GCC diagnostic push
 	#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #endif
 		auto & r = reinterpret_cast< _detail::RelocateWrap<T> & >(elem);
 		r        = reinterpret_cast< _detail::RelocateWrap<T> & >(*_m.end); // relocate last element to pos
-#if defined __GNUC__ and !defined __clang__
+#if defined __GNUC__ && !defined __clang__
 	#pragma GCC diagnostic pop
 #endif
 	}
@@ -878,7 +878,7 @@ dynarray(from_range_t, InputRange &&, Alloc = {})
 		Alloc
 	>;
 
-#if defined __GNUC__ and __GNUC__ < 12
+#if defined __GNUC__ && __GNUC__ < 12
 	template< typename T, typename A >
 	explicit dynarray(const dynarray<T, A> &) -> dynarray<T, A>;
 #endif

@@ -14,7 +14,7 @@
 namespace view = oel::view;
 
 #if OEL_STD_RANGES
-	#if defined __clang__ and __clang_major__ < 16
+	#if defined __clang__ && __clang_major__ < 16
 	#define STD_VIEW_REQUIRES_DEFAULT_CONSTRUCT  1
 	#else
 	#define STD_VIEW_REQUIRES_DEFAULT_CONSTRUCT  0
@@ -214,7 +214,7 @@ constexpr auto multBy2(StdArrInt2 a)
 	auto v = view::transform(a, mult2);
 
 	size_t i{};
-#if __cplusplus >= 202001 or (defined _MSVC_STL_VERSION and _HAS_CXX20)
+#if __cplusplus >= 202001 || (defined _MSVC_STL_VERSION && _HAS_CXX20)
 	auto src = v.begin();
 	decltype(src) it2;
 	res[i++] = *src++;

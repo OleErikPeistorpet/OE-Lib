@@ -20,7 +20,7 @@
 	#endif
 #endif
 
-#if !defined OEL_HAS_SDALLOCX and !OEL_HAS_FREE_SIZED
+#if !defined OEL_HAS_SDALLOCX && !OEL_HAS_FREE_SIZED
 	#if __has_include("jemalloc/jemalloc.h")
 	#include "jemalloc/jemalloc.h"
 

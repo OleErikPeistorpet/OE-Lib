@@ -67,7 +67,7 @@ TEST_F(dynarrayConstructTest, constructEmpty)
 	ASSERT_EQ(0, g_allocCount.nDeallocations);
 }
 
-#if defined _CPPUNWIND or defined __EXCEPTIONS
+#if OEL_HAS_EXCEPTIONS
 TEST_F(dynarrayConstructTest, greaterThanMax)
 {
 	struct Size2
@@ -266,7 +266,7 @@ TEST_F(dynarrayConstructTest, constructContiguousRange)
 {
 	std::string str = "AbCd";
 	dynarray test(from_range, str);
-	static_assert(std::is_same<decltype(test)::value_type, char>());
+	static_assert(std::is_same_v< decltype(test)::value_type, char >);
 	EXPECT_TRUE( 0 == str.compare(0, 4, test.data(), test.size()) );
 }
 
