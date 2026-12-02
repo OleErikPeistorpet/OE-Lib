@@ -8,7 +8,7 @@
 
 #include "../fwd.h"
 
-#ifdef _MSC_EXTENSIONS
+#if defined _MSC_EXTENSIONS && _MSC_VER < 1930
 #include <iso646.h> // and, or
 #endif
 #if __has_include(<version>)

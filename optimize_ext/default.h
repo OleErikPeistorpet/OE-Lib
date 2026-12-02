@@ -37,7 +37,7 @@ namespace boost
 
 // std::string in GNU library is not trivially relocatable (uses pointer to internal buffer)
 #if (defined _CPPLIB_VER || defined _LIBCPP_VERSION)  \
-    && !defined(OEL_NO_STRING)
+    && !defined OEL_NO_STRING
 
 #include <string>
 

@@ -16,7 +16,7 @@ namespace oel::_detail
 {
 	template< typename T >
 	struct
-	#ifdef __GNUC__
+	#if __has_cpp_attribute(gnu::may_alias)
 		[[gnu::may_alias]]
 	#endif
 		RelocateWrap

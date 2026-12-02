@@ -8,7 +8,9 @@
 
 #include "core_util.h"
 
-// Could this be inaccurate for some standard library implementations?
+#include <memory> // std::construct_at
+
+
 #if __cpp_lib_constexpr_dynamic_alloc < 201907
 	#define OEL_HAS_STD_CONSTRUCT_AT  0
 #else

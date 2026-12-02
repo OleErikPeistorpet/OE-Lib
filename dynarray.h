@@ -7,6 +7,7 @@
 
 
 #include "allocator.h"
+#include "auxi/contiguous_iterator_to_ptr.h"
 #include "auxi/dynarray_iterator.h"
 #include "auxi/impl_algo.h"
 #include "optimize_ext/default.h"
@@ -720,7 +721,7 @@ dynarray<T, Alloc>::dynarray(dynarray && other, Alloc a)
 		allocator_type & myA = _m;
 		if( myA != other._m )
 		{
-			append_range(other | view::move);
+			append_range(view::move(other));
 			return;
 		}
 	}
@@ -736,7 +737,7 @@ dynarray<T, Alloc> &
 	if constexpr( !(_alloTrait::propagate_on_container_move_assignment::value or _alloTrait::is_always_equal::value) )
 	    if( myA != other._m )
 		{
-			assign_range(other | view::move);
+			assign_range(view::move(other));
 			return *this;
 		}
 
@@ -880,7 +881,7 @@ dynarray(from_range_t, InputRange &&, Alloc = {})
 		Alloc
 	>;
 
-#if defined __GNUC__ && __GNUC__ < 12
+#if defined __GNUC__ && __GNUC__ < 12 && !defined __clang__
 	template< typename T, typename A >
 	explicit dynarray(const dynarray<T, A> &) -> dynarray<T, A>;
 #endif
