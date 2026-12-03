@@ -46,7 +46,7 @@ template< typename View, typename Func >
 struct _transformView
 {
 	View _v;
-	OEL_NO_UNIQUE_ADDRESS _detail::MakeAssignable<Func> _f;
+	OEL_NO_UNIQUE_ADDRESS _detail::AssignableBox<Func> _f;
 
 	using _iter = _transformIterator< Func, iterator_t<View> >;
 
@@ -55,13 +55,13 @@ struct _transformView
 
 	constexpr _iter begin()
 		{
-			return {_detail::MoveIfNotCopyable(_f), _v.begin()};
+			return {_detail::MoveIfNotCopyable(_f.val), _v.begin()};
 		}
 	//! Return type either same as `begin()` or _sentinelWrapper
 	constexpr auto end()
 		{
 			if constexpr( std::is_empty_v<Func> and std::is_same_v< iterator_t<View>, sentinel_t<View> > )
-				return _iter(_f, _v.end());
+				return _iter(_f.val, _v.end());
 			else
 				return _sentinelWrapper< sentinel_t<View> >{_v.end()};
 		}
@@ -75,8 +75,8 @@ struct _transformView
 	constexpr decltype(auto) operator[](difference_type index)
 		requires requires{ _v[index]; }
 		{
-			const Func & f = _f;
-			return f(_v[index]);
+			const auto & constF = _f.val;
+			return constF(_v[index]);
 		}
 
 	constexpr View         base() &&                { return std::move(_v); }

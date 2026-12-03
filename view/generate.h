@@ -23,7 +23,7 @@ namespace _detail
 	{
 		using FnRef = const G &;
 
-		OEL_NO_UNIQUE_ADDRESS MakeAssignable<G> f;
+		OEL_NO_UNIQUE_ADDRESS AssignableBox<G> fn;
 	};
 
 	template< typename G >
@@ -31,7 +31,7 @@ namespace _detail
 	{
 		using FnRef = G &;
 
-		OEL_NO_UNIQUE_ADDRESS MakeAssignable<G> mutable f;
+		OEL_NO_UNIQUE_ADDRESS AssignableBox<G> mutable fn;
 	};
 }
 
@@ -51,10 +51,7 @@ public:
 
 	constexpr explicit generate_iterator(Generator g)   : _base{std::move(g)} {}
 
-	constexpr reference operator*() const
-		{
-			typename _base::FnRef g = this->f;  return g();
-		}
+	constexpr reference operator*() const   { return this->fn.val(); }
 
 	OEL_ALWAYS_INLINE
 	constexpr generate_iterator & operator++()       { return *this; }

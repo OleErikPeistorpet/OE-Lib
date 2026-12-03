@@ -14,29 +14,37 @@
 namespace oel::_detail
 {
 	template< typename T >
-	union AssignableBox
+	union AssignBoxImpl
 	{
 		static_assert( std::is_trivially_copy_constructible_v<T> and std::is_trivially_destructible_v<T>,
 			"The user-supplied function must be move assignable, or trivially copy constructible and trivially destructible" );
 
 		struct {} _none;
-		T _val;
+		T val;
 
-		OEL_ALWAYS_INLINE constexpr AssignableBox() noexcept : _none{} {}
+		OEL_ALWAYS_INLINE constexpr AssignBoxImpl() noexcept : _none{} {}
 
-		constexpr AssignableBox(const T & src) noexcept : _val(src) {}
+		constexpr AssignBoxImpl(const T & src) noexcept : val(src) {}
 
-		AssignableBox(const AssignableBox &) = default;
+		AssignBoxImpl(const AssignBoxImpl &) = default;
 
-		constexpr void operator =(const AssignableBox & other) & noexcept
+		constexpr void operator =(const AssignBoxImpl & other) & noexcept
 		{
 			std::construct_at(this, other);
 		}
-
-		OEL_ALWAYS_INLINE constexpr operator const T &() const { return _val; }
-		OEL_ALWAYS_INLINE constexpr operator       T &()       { return _val; }
 	};
 
 	template< typename T >
-	using MakeAssignable = std::conditional_t< std::is_move_assignable_v<T>, T, AssignableBox<T> >;
+	struct SimpleBox
+	{
+		OEL_NO_UNIQUE_ADDRESS T val;
+	};
+
+	template< typename T >
+	using AssignableBox =
+		std::conditional_t
+		<	std::is_move_assignable_v<T>,
+			SimpleBox<T>,
+			AssignBoxImpl<T>
+		>;
 }

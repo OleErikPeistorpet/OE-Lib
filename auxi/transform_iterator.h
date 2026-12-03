@@ -27,7 +27,7 @@ namespace _detail
 		static constexpr auto canCallConst = true;
 
 		Iter it;
-		OEL_NO_UNIQUE_ADDRESS MakeAssignable<Func> fn;
+		OEL_NO_UNIQUE_ADDRESS AssignableBox<Func> fn;
 	};
 
 	template< typename Func, typename Iter >
@@ -38,7 +38,7 @@ namespace _detail
 		static constexpr auto canCallConst = false;
 
 		Iter it;
-		OEL_NO_UNIQUE_ADDRESS MakeAssignable<Func> mutable fn;
+		OEL_NO_UNIQUE_ADDRESS AssignableBox<Func> mutable fn;
 	};
 }
 
@@ -82,14 +82,12 @@ public:
 
 	constexpr reference operator*() const
 		{
-			typename _super::FnRef f = this->fn;
-			return f(*it);
+			return this->fn.val(*it);
 		}
 
 	constexpr reference operator[](difference_type offset) const
 		{
-			const UnaryFunc & f = this->fn;
-			return f(it[offset]);
+			return this->fn.val(it[offset]);
 		}
 
 	OEL_ALWAYS_INLINE

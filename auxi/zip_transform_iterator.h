@@ -21,7 +21,7 @@ class _zipTransformIterator
 	using _iSeq      = std::index_sequence_for<Iterators...>;
 	using _firstIter = std::tuple_element_t< 0, std::tuple<Iterators...> >;
 
-	OEL_NO_UNIQUE_ADDRESS oel::_detail::MakeAssignable<Func> _fn;
+	OEL_NO_UNIQUE_ADDRESS oel::_detail::AssignableBox<Func> _fn;
 	std::tuple<Iterators...> _iters;
 
 	static constexpr auto _cat()
@@ -186,8 +186,7 @@ private:
 	template< size_t... Ns >
 	OEL_ALWAYS_INLINE constexpr reference _apply(std::index_sequence<Ns...>) const
 	{
-		const Func & f = _fn;
-		return f( *std::get<Ns>(_iters)... );
+		return _fn.val( *std::get<Ns>(_iters)... );
 	}
 
 	template< size_t... Ns >
