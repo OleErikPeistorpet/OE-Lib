@@ -186,8 +186,11 @@ struct ConstructFromRef
 {
 	using UPtr = std::unique_ptr<double>;
 
+	double * p;
+
 	template< typename T >
-	ConstructFromRef(UPtr &, T &&, int(&)())
+	ConstructFromRef(UPtr & u, T &&, int(&)())
+	 :	p(u.get())
 	{
 		static_assert(std::is_const<T>());
 	}
