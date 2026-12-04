@@ -350,7 +350,7 @@ private:
 		return static_cast<size_type>(_m.reservEnd - _m.end);
 	}
 
-	size_type _calcCapUnchecked(size_type const newSize) const
+	size_type _calcCapUnchecked(size_type newSize) const
 	{
 		return std::max(2 * capacity(), newSize);
 	}
@@ -530,7 +530,7 @@ private:
 		return _insertReallocImpl(newCap, pos, count);
 	}
 
-	T * _emplaceRealloc(T * pos, T * destroyOnFail)
+	T * _emplaceRealloc(T *__restrict pos, T *__restrict destroyOnFail)
 	{
 		struct Guard
 		{

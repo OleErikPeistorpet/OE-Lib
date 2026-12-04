@@ -34,22 +34,20 @@
 */
 #define OEL_MEMBER_VAR(var)  \
 	[](auto && ob_) noexcept  \
-	->	decltype( ( decltype(ob_)(ob_).var ) )  \
-		{  return ( decltype(ob_)(ob_).var ); }
+	->	decltype(( decltype(ob_)(ob_).var ))  \
+		{ return ( decltype(ob_)(ob_).var ); }
 
 
 namespace oel
 {
 
 //! Passed val of integral or enumeration type, returns val cast to the corresponding signed integer type
-inline constexpr auto as_signed =
-	[](auto val) noexcept -> std::make_signed_t< decltype(val) >
+inline constexpr auto as_signed = [](auto val) noexcept
 	{
 		return std::make_signed_t< decltype(val) >(val);
 	};
 //! Passed val of integral or enumeration type, returns val cast to the corresponding unsigned integer type
-inline constexpr auto as_unsigned =
-	[](auto val) noexcept -> std::make_unsigned_t< decltype(val) >
+inline constexpr auto as_unsigned = [](auto val) noexcept
 	{
 		return std::make_unsigned_t< decltype(val) >(val);
 	};

@@ -150,7 +150,10 @@ inline constexpr bool range_is_sized
 
 
 template< typename Sentinel >
-struct sentinel_wrapper { Sentinel se; };
+struct sentinel_wrapper
+{
+	OEL_NO_UNIQUE_ADDRESS Sentinel se;
+};
 
 } // oel
 
