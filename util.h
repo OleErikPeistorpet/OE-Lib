@@ -24,9 +24,9 @@
 * optimizes better than a function (as pointer) or pointer to member.
 */
 #define OEL_MEMBER_FN(func)  \
-	[](auto && ob_, auto &&... args_)  \
-	->	decltype( decltype(ob_)(ob_).func( decltype(args_)(args_)... ) )  \
-		{  return decltype(ob_)(ob_).func( decltype(args_)(args_)... ); }
+	[](auto && ob, auto &&... args)  \
+	->	decltype( decltype(ob)(ob).func( decltype(args)(args)... ) )  \
+		{  return decltype(ob)(ob).func( decltype(args)(args)... ); }
 
 //! Take the name of a member variable and wrap it in a stateless lambda
 /**
@@ -34,22 +34,26 @@
 * This is almost the same as how std::views::elements reduces the risk of dangling references.
 */
 #define OEL_MEMBER_VAR(var)  \
-	[](auto && ob_)  \
-		noexcept( std::is_reference_v< decltype(ob_.var) > or std::is_lvalue_reference_v< decltype(ob_) >  \
-		       or std::is_nothrow_constructible_v< decltype(ob_.var), decltype(( decltype(ob_)(ob_).var )) > )  \
-	->	decltype(auto)  \
+	[](auto && ob)  \
+		noexcept( oel::_memberVarNoexcept< decltype(ob), decltype(ob.var), decltype(( decltype(ob)(ob).var )) >() )  \
+	->	oel::_detail::MemVarT< decltype(ob), decltype(ob.var) >  \
 	{  \
-		if constexpr( std::is_reference_v< decltype(ob_.var) > )  \
-			return decltype(ob_.var)(ob_.var); \
-		else if constexpr( std::is_lvalue_reference_v< decltype(ob_) > )  \
-			return (ob_.var); \
-		else  \
-			return decltype(ob_)(ob_).var; \
+		return decltype(ob)(ob).var; \
 	}
-
 
 namespace oel
 {
+
+template< typename T, typename MemVar, typename VarRef >
+constexpr bool _memberVarNoexcept()
+{
+	using Ret = _detail::MemVarT<T, MemVar>;
+	if constexpr( std::is_reference_v<Ret> )
+		return true;
+	else
+		return std::is_nothrow_constructible_v<Ret, VarRef>;
+}
+
 
 //! Passed val of integral or enumeration type, returns val cast to the corresponding signed integer type
 inline constexpr auto as_signed = [](auto val) noexcept
