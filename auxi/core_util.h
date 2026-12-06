@@ -122,6 +122,20 @@ namespace _detail
 		else
 			return static_cast<T &&>(ob);
 	}
+
+
+
+	template< typename MemVar, typename T >
+	MemVar & MemVarHelp(T &);
+
+	template< typename MemVar, typename T >
+	const MemVar & MemVarHelp(const T &);
+
+	template< typename MemVar, typename T >
+	std::remove_cv_t<MemVar> MemVarHelp(T &&);
+
+	template< typename T, typename MemVar >
+	using MemVarT = decltype( _detail::MemVarHelp<MemVar>(std::declval<T>()) );
 }
 
 } // oel

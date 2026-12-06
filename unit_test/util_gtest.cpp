@@ -144,7 +144,7 @@ TEST(utilTest, memberVar)
 
 		static_assert(!noexcept( f(static_cast<const P &&>(x)) ));
 		using U =      decltype( f(static_cast<const P &&>(x)) );
-		static_assert(!std::is_reference_v<U>);
+		static_assert(std::is_same_v<U, Inner>);
 	}
 	{	using Inner = std::string const;
 		using P = pair<Inner, Inner>;
@@ -156,7 +156,7 @@ TEST(utilTest, memberVar)
 
 		static_assert(!noexcept( f(std::move(x)) ));
 		using U =      decltype( f(std::move(x)) );
-		static_assert(!std::is_reference_v<U>);
+		static_assert(std::is_same_v<U, std::string>);
 	}
 	{	using Inner = std::string &&;
 		using P = pair<Inner, Inner>;
@@ -164,8 +164,9 @@ TEST(utilTest, memberVar)
 		P x{std::move(s), std::move(s)};
 
 		static_assert(noexcept( f(x) ));
-		using T =     decltype( f(x) );
-		static_assert(std::is_reference_v<T>);
+		using T1 =    decltype( f(x) );
+		using T2 = decltype( std::get<0>(x) );
+		static_assert(std::is_same_v<T1, T2>);
 
 		static_assert(noexcept( f(std::move(x)) ));
 		using U =     decltype( f(std::move(x)) );

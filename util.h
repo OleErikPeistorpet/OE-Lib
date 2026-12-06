@@ -35,21 +35,25 @@
 */
 #define OEL_MEMBER_VAR(var)  \
 	[](auto && ob_)  \
-		noexcept( std::is_reference_v< decltype(ob_.var) > or std::is_lvalue_reference_v< decltype(ob_) >  \
-		       or std::is_nothrow_constructible_v< decltype(ob_.var), decltype(( decltype(ob_)(ob_).var )) > )  \
-	->	decltype(auto)  \
+		noexcept( oel::_memberVarNoexcept< decltype(ob_), decltype(ob_.var), decltype(( decltype(ob_)(ob_).var )) >() )  \
+	->	oel::_detail::MemVarT< decltype(ob_), decltype(ob_.var) >  \
 	{  \
-		if constexpr( std::is_reference_v< decltype(ob_.var) > )  \
-			return decltype(ob_.var)(ob_.var); \
-		else if constexpr( std::is_lvalue_reference_v< decltype(ob_) > )  \
-			return (ob_.var); \
-		else  \
-			return decltype(ob_)(ob_).var; \
+		return decltype(ob_)(ob_).var; \
 	}
-
 
 namespace oel
 {
+
+template< typename T, typename MemVar, typename VarRef >
+constexpr bool _memberVarNoexcept()
+{
+	using Ret = _detail::MemVarT<T, MemVar>;
+	if constexpr( std::is_reference_v<Ret> )
+		return true;
+	else
+		return std::is_nothrow_constructible_v<Ret, VarRef>;
+}
+
 
 //! Passed val of integral or enumeration type, returns val cast to the corresponding signed integer type
 inline constexpr auto as_signed = [](auto val) noexcept
