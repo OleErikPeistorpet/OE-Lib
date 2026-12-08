@@ -11,43 +11,15 @@
 /** @file
 */
 
-namespace oel
+namespace oel::view
 {
-
-template< typename Iterator >
-class _countedView
-{
-public:
-	using difference_type = std::iter_difference_t<Iterator>;
-
-	constexpr _countedView(Iterator it, difference_type n)   : _begin(std::move(it)), _size{n} {}
-
-	constexpr Iterator begin() const   { return _begin; }
-
-	constexpr Iterator end() const     { return _begin + _size; }
-
-	constexpr auto size() const noexcept    { return std::make_unsigned_t<difference_type>(_size); }
-
-	constexpr bool empty() const noexcept   { return 0 == _size; }
-
-	OEL_ALWAYS_INLINE
-	constexpr decltype(auto) operator[](difference_type index) const   { return _begin[index]; }
-
-private:
-	Iterator       _begin;
-	difference_type _size;
-};
-
-namespace view
-{
-
-//! Very similar to std::views::counted
+//! Almost same as std::views::counted
 inline constexpr auto counted =
 	[](auto iterator, auto n) OEL_STATIC_OP
 	{
 		if constexpr( iter_is_random_access< decltype(iterator) > )
 		{
-			return _countedView(std::move(iterator), n);
+			return std::views::counted(std::move(iterator), n);
 		}
 		else
 		{	return subrange(
@@ -55,19 +27,4 @@ inline constexpr auto counted =
 				std::default_sentinel );
 		}
 	};
-
-}
-
-} // oel
-
-
-namespace std::ranges
-{
-
-template< typename I >
-inline constexpr bool enable_view< oel::_countedView<I> > = true;
-
-template< typename I >
-inline constexpr bool enable_borrowed_range< oel::_countedView<I> > = true;
-
 }

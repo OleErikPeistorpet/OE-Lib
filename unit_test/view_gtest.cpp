@@ -50,7 +50,7 @@ TEST(viewTest, viewAllSized)
 
 TEST(viewTest, viewAllLvalue)
 {
-	{	using V = oel::_moveView< oel::_countedView<int *> >;
+	{	using V = oel::_moveView< oel::view::subrange<int *, int *> >;
 		V const v{{nullptr, 0}};
 		static_assert(std::is_same_v< decltype( view::all(v) ), V >);
 	}
@@ -123,30 +123,6 @@ TEST(viewTest, viewSubrange)
 	constexpr auto it = transformIterFromIntPtr(src);
 	constexpr auto v = view::subrange(it, makeSentinel(src + 3));
 	EXPECT_EQ(3, ssize(v));
-}
-
-TEST(viewTest, viewCounted)
-{
-	using CV = oel::_countedView<int *>;
-
-	static_assert(std::is_trivially_constructible<CV, CV &>::value);
-
-	static_assert(std::ranges::contiguous_range<CV>);
-	static_assert(std::ranges::borrowed_range<CV>);
-	#if !STD_VIEW_REQUIRES_DEFAULT_CONSTRUCT
-	static_assert(std::ranges::view<CV>);
-	#endif
-	{
-		oel::dynarray<int> i{1, 2};
-		auto test = view::counted(i.begin(), ssize(i));
-		EXPECT_EQ(i.size(), test.size());
-		EXPECT_EQ(1, test[0]);
-		EXPECT_EQ(2, test[1]);
-		EXPECT_TRUE(test.end() == i.end());
-	}
-	static constexpr int src[1]{};
-	constexpr auto v = view::counted(src, 1);
-	EXPECT_EQ(std::end(src), v.end());
 }
 
 TEST(viewTest, viewTransformBasics)
