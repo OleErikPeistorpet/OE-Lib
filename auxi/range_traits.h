@@ -153,6 +153,8 @@ template< typename Sentinel >
 struct sentinel_wrapper
 {
 	OEL_NO_UNIQUE_ADDRESS Sentinel se;
+
+	Sentinel base() const { return se; }
 };
 
 } // oel
