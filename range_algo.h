@@ -81,13 +81,17 @@ constexpr void unordered_erase(RandomAccessContainer & c, Integer index)
 	}
 }
 
-//! Same as `std::erase_if` for oel containers (or any container with `erase_to_end` member)
-template< typename Container, typename UnaryPredicate >
-constexpr size_t erase_if(Container & c, UnaryPredicate p)
+//! Like `std::erase` for oel containers (or any container with `erase_to_end` member)
+template< typename Container, typename T >
+constexpr void erase(Container & c, const T & val)
 	{
-		auto const nOld = c.size();
+		c.erase_to_end( std::remove(c.begin(), c.end(), val) );
+	}
+//! Like `std::erase_if` for oel containers (or any container with `erase_to_end` member)
+template< typename Container, typename UnaryPredicate >
+constexpr void erase_if(Container & c, UnaryPredicate p)
+	{
 		c.erase_to_end(std::remove_if( c.begin(), c.end(), std::move(p) ));
-		return nOld - c.size();
 	}
 
 //! Erase consecutive duplicate elements in container
