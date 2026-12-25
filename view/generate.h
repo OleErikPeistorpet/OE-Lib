@@ -59,7 +59,7 @@ public:
 	OEL_ALWAYS_INLINE
 	constexpr generate_iterator & operator++()       { return *this; }
 	OEL_ALWAYS_INLINE
-	constexpr void                operator++(int) &  {}
+	constexpr generate_iterator & operator++(int) &  { return *this; }
 };
 
 

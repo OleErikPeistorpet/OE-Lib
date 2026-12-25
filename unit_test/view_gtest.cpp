@@ -354,7 +354,7 @@ struct MoveOnlyIterWithForwardTag
 	MoveOnlyIterWithForwardTag& operator =(MoveOnlyIterWithForwardTag &&) = default;
 
 	constexpr MoveOnlyIterWithForwardTag & operator++()      { return *this; }
-	constexpr void                         operator++(int) & {}
+	constexpr MoveOnlyIterWithForwardTag & operator++(int) & { return *this; }
 };
 
 TEST(viewTest, viewTransformMoveOnlyIterator)
@@ -400,10 +400,8 @@ constexpr StdArrInt2 generatedArray()
 	auto v = view::generate([&i] { return i++; }, 2);
 	auto it = v.begin();
 	for (auto & val : res)
-	{
-		val = *it;
-		it++;
-	}
+		val = *it++;
+
 	return res;
 }
 
