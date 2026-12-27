@@ -28,10 +28,9 @@ namespace _detail
 namespace view
 {
 
-//! Like `std::views::repeat(value, count)`, but more limited
+//! Like `std::views::repeat(value, count)`, but models merely std::ranges::input_range
 /**
-* If the type of value is expensive to copy, you should probably use view::generate with a lambda instead.
-* For example, `view::generate([&] { return value; }, count)`.
+* If the type of value is expensive to copy, you should probably use view::generate instead (with a lambda).
 *
 * https://en.cppreference.com/w/cpp/ranges/repeat_view  */
 inline constexpr auto repeat =

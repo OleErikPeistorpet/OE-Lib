@@ -90,7 +90,6 @@ using sentinel_t = decltype( oel::end_(std::declval<Range &>()) );
 	using iter_value_t = typename std::iterator_traits<Iterator>::value_type;
 #endif
 
-//! May fail for std::output_iterator_tag
 template< typename Iterator, typename Tag >
 inline constexpr bool iter_is  =  std::is_base_of_v< Tag, decltype( _detail::CheckedIterTag<Iterator>() ) >;
 
@@ -119,6 +118,17 @@ inline constexpr bool iter_is_random_access = iter_is<Iterator, std::random_acce
 
 namespace _detail
 {
+	template< typename T, typename Iterator = T >
+	constexpr T MoveIfNotForward(T & ob)
+	{
+		if constexpr( iter_is<Iterator, std::forward_iterator_tag> )
+			return ob;
+		else
+			return static_cast<T &&>(ob);
+	}
+
+
+
 	template< typename T, size_t N >
 	constexpr size_t Size(T(&)[N]) noexcept { return N; }
 

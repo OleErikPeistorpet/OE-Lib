@@ -25,7 +25,7 @@ public:
 
 	constexpr _countedView(Iterator it, difference_type n)   : _begin(std::move(it)), _size{n} {}
 
-	constexpr Iterator begin()       { return _detail::MoveIfNotCopyable(_begin); }
+	constexpr Iterator begin()       { return _detail::MoveIfNotForward(_begin); }
 	//! Provided only if Iterator is random-access
 	template
 	<	typename I = Iterator,

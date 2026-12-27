@@ -28,7 +28,7 @@ public:
 
 	constexpr subrange(Iterator first, Sentinel last)   : _begin(std::move(first)), _end(last) {}
 
-	constexpr Iterator begin()       { return _detail::MoveIfNotCopyable(_begin); }
+	constexpr Iterator begin()       { return _detail::MoveIfNotForward(_begin); }
 
 	constexpr Sentinel end() const   { return _end; }
 

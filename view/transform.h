@@ -56,7 +56,7 @@ struct _transformView
 
 	constexpr _iter begin()
 		{
-			return {_detail::MoveIfNotCopyable(_f), _v.begin()};
+			return{ _detail::MoveIfNotForward<Func, _iter>(_f), _v.begin() };
 		}
 	//! Return type either same as `begin()` or oel::sentinel_wrapper
 	template< typename V = View,

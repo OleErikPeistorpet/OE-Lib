@@ -122,17 +122,6 @@ using enable_if = typename std::enable_if<Condition, int>::type;
 
 namespace _detail
 {
-	template< typename T >
-	constexpr T MoveIfNotCopyable(T & ob)
-	{
-		if constexpr( std::is_copy_constructible_v<T> )
-			return ob;
-		else
-			return static_cast<T &&>(ob);
-	}
-
-
-
 	template< typename MemVar, typename T >
 	MemVar & MemVarHelp(T &);
 
