@@ -39,7 +39,7 @@ template< typename T, typename Alloc >
 is_trivially_relocatable<Alloc> specify_trivial_relocate(dynarray<T, Alloc>);
 
 
-#if OEL_MEM_BOUND_DEBUG_LVL
+#if OEL_MEM_BOUND_DEBUG_LVL >= 2
 inline namespace debug
 {
 #endif
@@ -71,12 +71,12 @@ public:
 	using difference_type = ptrdiff_t;
 	using size_type       = size_t;
 
-#if OEL_MEM_BOUND_DEBUG_LVL
-	using iterator       = debug::_dynarrayIterator<T *>;
-	using const_iterator = debug::_dynarrayIterator<const T *>;
-#else
+#if OEL_MEM_BOUND_DEBUG_LVL < 2
 	using iterator       = T *;
 	using const_iterator = const T *;
+#else
+	using iterator       = debug::_dynarrayIterator<T *>;
+	using const_iterator = debug::_dynarrayIterator<const T *>;
 #endif
 
 	constexpr dynarray() noexcept(noexcept( Alloc{} ))  : dynarray(Alloc{}) {}
@@ -224,10 +224,8 @@ public:
 	T &       front() noexcept        { return (*this)[0]; }
 	const T & front() const noexcept  { return (*this)[0]; }
 
-	OEL_ALWAYS_INLINE
-	T &       back() noexcept         { return end()[-1]; }
-	OEL_ALWAYS_INLINE
-	const T & back() const noexcept   { return end()[-1]; }
+	T &       back() noexcept         { OEL_ASSERT(!empty());  return _m.end[-1]; }
+	const T & back() const noexcept   { OEL_ASSERT(!empty());  return _m.end[-1]; }
 
 	T &       operator[](size_type index) noexcept        { OEL_ASSERT(index < size());  return _m.data[index]; }
 	const T & operator[](size_type index) const noexcept  { OEL_ASSERT(index < size());  return _m.data[index]; }
@@ -887,7 +885,7 @@ dynarray(from_range_t, InputRange &&, Alloc = {})
 	explicit dynarray(const dynarray<T, A> &) -> dynarray<T, A>;
 #endif
 
-#if OEL_MEM_BOUND_DEBUG_LVL
+#if OEL_MEM_BOUND_DEBUG_LVL >= 2
 } // namespace debug
 #endif
 

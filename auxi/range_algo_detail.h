@@ -62,7 +62,7 @@ namespace oel::_detail
 	{
 		if constexpr( can_memmove_with<RandomAccessIter, InputIter> )
 		{
-		#if OEL_MEM_BOUND_DEBUG_LVL
+		#if OEL_MEM_BOUND_DEBUG_LVL >= 2
 			if( n != 0 )
 			{	// Dereference to detect out of range errors if the iterator has internal check
 				(void) *dest;

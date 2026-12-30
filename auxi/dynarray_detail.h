@@ -62,11 +62,11 @@ namespace oel::_detail
 	template< typename Alloc, typename Ptr >
 	struct DebugAllocateWrapper
 	{
-	#if OEL_MEM_BOUND_DEBUG_LVL == 0
+	#if OEL_MEM_BOUND_DEBUG_LVL < 2
 		static constexpr size_t sizeForHeader{};
 	#else
-		static constexpr auto _valNBytes    = sizeof(typename Alloc::value_type);
-		static constexpr auto sizeForHeader = (sizeof(DebugAllocationHeader) + _valNBytes - 1) / _valNBytes;
+		static constexpr auto sizeForHeader = // round up
+			(sizeof(DebugAllocationHeader) - 1) / sizeof(typename Alloc::value_type) + 1;
 
 		static Ptr _addHeader(const Alloc & a, Ptr p)
 		{
@@ -83,7 +83,7 @@ namespace oel::_detail
 
 		static Ptr allocate(Alloc & a, size_t n)
 		{
-		#if OEL_MEM_BOUND_DEBUG_LVL
+		#if OEL_MEM_BOUND_DEBUG_LVL >= 2
 			n += sizeForHeader;
 			Ptr p = a.allocate(n);
 			return _addHeader(a, p);
@@ -94,7 +94,7 @@ namespace oel::_detail
 
 		static Ptr realloc(Alloc & a, Ptr p, size_t n)
 		{
-		#if OEL_MEM_BOUND_DEBUG_LVL
+		#if OEL_MEM_BOUND_DEBUG_LVL >= 2
 			if( p )
 			{	// volatile to make sure the write isn't optimized away
 				static_cast<volatile std::uintptr_t &>(_detail::DebugHeaderOf(p)->id) = 0;
@@ -110,7 +110,7 @@ namespace oel::_detail
 
 		static void dealloc(Alloc & a, Ptr p, size_t n) noexcept(noexcept( a.deallocate(p, n) ))
 		{
-		#if OEL_MEM_BOUND_DEBUG_LVL
+		#if OEL_MEM_BOUND_DEBUG_LVL >= 2
 			static_cast<volatile std::uintptr_t &>(_detail::DebugHeaderOf(p)->id) = 0;
 			p -= sizeForHeader;
 			n += sizeForHeader;
@@ -122,7 +122,7 @@ namespace oel::_detail
 	template< typename DynarrInternal >
 	struct DebugSizeInHeaderUpdater
 	{
-	#if OEL_MEM_BOUND_DEBUG_LVL == 0
+	#if OEL_MEM_BOUND_DEBUG_LVL < 2
 		OEL_ALWAYS_INLINE DebugSizeInHeaderUpdater(DynarrInternal &) noexcept {}
 	#else
 		DynarrInternal & container;

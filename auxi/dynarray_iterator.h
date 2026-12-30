@@ -11,10 +11,10 @@
 
 
 #ifdef _MSC_VER
-	#if OEL_MEM_BOUND_DEBUG_LVL
-	#pragma detect_mismatch("OEL_MEM_BOUND_DEBUG_LVL", "1or2")
+	#if OEL_MEM_BOUND_DEBUG_LVL < 2
+	#pragma detect_mismatch("OEL_MEM_BOUND_DEBUG_LVL", "low")
 	#else
-	#pragma detect_mismatch("OEL_MEM_BOUND_DEBUG_LVL", "0")
+	#pragma detect_mismatch("OEL_MEM_BOUND_DEBUG_LVL", "high")
 	#endif
 #endif
 
@@ -191,7 +191,7 @@ namespace oel::_detail
 	template< typename Ptr, typename DynarrInternal >
 	auto MakeDynarrIter(const DynarrInternal & parent, Ptr const pos) noexcept
 	{
-	#if OEL_MEM_BOUND_DEBUG_LVL
+	#if OEL_MEM_BOUND_DEBUG_LVL >= 2
 		if( parent.data )
 		{
 			auto const h = _detail::DebugHeaderOf(parent.data);

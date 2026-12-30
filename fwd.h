@@ -10,11 +10,11 @@
 
 
 #ifndef OEL_MEM_BOUND_DEBUG_LVL
-//! Set to non-zero to enable precondition checks (iterators, indexing and more)
+//! 0: no iterator and precondition checks. 1: cheap checks. 2: all checks.
 /**
-* Be careful with compilers other than MSVC; should only be enabled in combination with
-* `-O0` or `-fno-strict-aliasing`. Also note that different settings are not binary compatible.
-* (All non-zero levels are the same for now) */
+* Be careful with compilers other than MSVC;
+* level 2 should only be set in combination with `-O0` or `-fno-strict-aliasing`.
+* Also note that level 2 is not binary compatible with lower levels. */
 	#ifdef _DEBUG
 	#define OEL_MEM_BOUND_DEBUG_LVL  2
 	#else
@@ -57,7 +57,7 @@ namespace oel
 template< typename T = unsigned char >
 class allocator;
 
-#if OEL_MEM_BOUND_DEBUG_LVL
+#if OEL_MEM_BOUND_DEBUG_LVL >= 2
 inline namespace
 	#if __has_cpp_attribute(gnu::abi_tag)
 	[[gnu::abi_tag]]
@@ -69,7 +69,7 @@ inline namespace
 template< typename T, typename Alloc = allocator<> >
 class dynarray;
 
-#if OEL_MEM_BOUND_DEBUG_LVL
+#if OEL_MEM_BOUND_DEBUG_LVL >= 2
 }
 #endif
 
