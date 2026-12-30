@@ -222,7 +222,7 @@ namespace _detail
 }
 
 template< typename T >
-#ifdef __GNUC__
+#if __has_cpp_attribute(gnu::malloc)
 [[gnu::malloc]]
 #endif
 [[nodiscard]] T * allocator<T>::allocate(size_t count)

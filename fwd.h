@@ -58,10 +58,11 @@ template< typename T = unsigned char >
 class allocator;
 
 #if OEL_MEM_BOUND_DEBUG_LVL
-inline namespace debug
-	#ifdef __GNUC__
-		__attribute__((abi_tag))
+inline namespace
+	#if __has_cpp_attribute(gnu::abi_tag)
+	[[gnu::abi_tag]]
 	#endif
+	debug
 {
 #endif
 
@@ -116,4 +117,4 @@ struct bool_constant
 using false_type = bool_constant<false>;
 using true_type  = bool_constant<true>;
 
-} // namespace oel
+} // oel
